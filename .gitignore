@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/torchvision/
+data/hasy/
+data/*.npz
+*.log
+assets/*.task
+reports/tmp/
