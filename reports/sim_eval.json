@@ -1,0 +1,415 @@
+{
+  "mode": "simulation (images de synthese, doigt simule)",
+  "debut": "2026-12-26 12:56:34",
+  "essais": 50,
+  "justes": 50,
+  "faux": 0,
+  "abandons": 0,
+  "taux_de_reussite": 1.0,
+  "delai_moyen_s": 1.832,
+  "delai_median_s": 1.85,
+  "delai_min_s": 1.25,
+  "delai_max_s": 2.35,
+  "essais_detail": [
+    {
+      "index": 1,
+      "asked": "=",
+      "pressed": "=",
+      "correct": true,
+      "delay": 1.2500000000000009,
+      "timeout": false
+    },
+    {
+      "index": 2,
+      "asked": "7",
+      "pressed": "7",
+      "correct": true,
+      "delay": 1.549999999999995,
+      "timeout": false
+    },
+    {
+      "index": 3,
+      "asked": "5",
+      "pressed": "5",
+      "correct": true,
+      "delay": 1.8499999999999934,
+      "timeout": false
+    },
+    {
+      "index": 4,
+      "asked": "1",
+      "pressed": "1",
+      "correct": true,
+      "delay": 1.8499999999999934,
+      "timeout": false
+    },
+    {
+      "index": 5,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.9000000000000101,
+      "timeout": false
+    },
+    {
+      "index": 6,
+      "asked": "-",
+      "pressed": "-",
+      "correct": true,
+      "delay": 1.7500000000000249,
+      "timeout": false
+    },
+    {
+      "index": 7,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.900000000000027,
+      "timeout": false
+    },
+    {
+      "index": 8,
+      "asked": "/",
+      "pressed": "/",
+      "correct": true,
+      "delay": 1.8000000000000256,
+      "timeout": false
+    },
+    {
+      "index": 9,
+      "asked": "=",
+      "pressed": "=",
+      "correct": true,
+      "delay": 2.3500000000000334,
+      "timeout": false
+    },
+    {
+      "index": 10,
+      "asked": "7",
+      "pressed": "7",
+      "correct": true,
+      "delay": 1.40000000000002,
+      "timeout": false
+    },
+    {
+      "index": 11,
+      "asked": "C",
+      "pressed": "C",
+      "correct": true,
+      "delay": 1.8000000000000256,
+      "timeout": false
+    },
+    {
+      "index": 12,
+      "asked": "5",
+      "pressed": "5",
+      "correct": true,
+      "delay": 1.8500000000000263,
+      "timeout": false
+    },
+    {
+      "index": 13,
+      "asked": "6",
+      "pressed": "6",
+      "correct": true,
+      "delay": 1.8500000000000263,
+      "timeout": false
+    },
+    {
+      "index": 14,
+      "asked": "x",
+      "pressed": "x",
+      "correct": true,
+      "delay": 1.8500000000000263,
+      "timeout": false
+    },
+    {
+      "index": 15,
+      "asked": "8",
+      "pressed": "8",
+      "correct": true,
+      "delay": 1.900000000000027,
+      "timeout": false
+    },
+    {
+      "index": 16,
+      "asked": "7",
+      "pressed": "7",
+      "correct": true,
+      "delay": 1.8000000000000256,
+      "timeout": false
+    },
+    {
+      "index": 17,
+      "asked": "5",
+      "pressed": "5",
+      "correct": true,
+      "delay": 1.8500000000000263,
+      "timeout": false
+    },
+    {
+      "index": 18,
+      "asked": "C",
+      "pressed": "C",
+      "correct": true,
+      "delay": 2.0999999999999446,
+      "timeout": false
+    },
+    {
+      "index": 19,
+      "asked": "1",
+      "pressed": "1",
+      "correct": true,
+      "delay": 1.6499999999999062,
+      "timeout": false
+    },
+    {
+      "index": 20,
+      "asked": "=",
+      "pressed": "=",
+      "correct": true,
+      "delay": 2.249999999999872,
+      "timeout": false
+    },
+    {
+      "index": 21,
+      "asked": "7",
+      "pressed": "7",
+      "correct": true,
+      "delay": 1.4999999999999147,
+      "timeout": false
+    },
+    {
+      "index": 22,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.9999999999998863,
+      "timeout": false
+    },
+    {
+      "index": 23,
+      "asked": "3",
+      "pressed": "3",
+      "correct": true,
+      "delay": 1.6499999999999062,
+      "timeout": false
+    },
+    {
+      "index": 24,
+      "asked": "=",
+      "pressed": "=",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 25,
+      "asked": "5",
+      "pressed": "5",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 26,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.899999999999892,
+      "timeout": false
+    },
+    {
+      "index": 27,
+      "asked": "9",
+      "pressed": "9",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 28,
+      "asked": "8",
+      "pressed": "8",
+      "correct": true,
+      "delay": 1.899999999999892,
+      "timeout": false
+    },
+    {
+      "index": 29,
+      "asked": "=",
+      "pressed": "=",
+      "correct": true,
+      "delay": 2.0999999999998806,
+      "timeout": false
+    },
+    {
+      "index": 30,
+      "asked": "/",
+      "pressed": "/",
+      "correct": true,
+      "delay": 1.4999999999999147,
+      "timeout": false
+    },
+    {
+      "index": 31,
+      "asked": "-",
+      "pressed": "-",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 32,
+      "asked": "=",
+      "pressed": "=",
+      "correct": true,
+      "delay": 1.899999999999892,
+      "timeout": false
+    },
+    {
+      "index": 33,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.7999999999998977,
+      "timeout": false
+    },
+    {
+      "index": 34,
+      "asked": "5",
+      "pressed": "5",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 35,
+      "asked": "-",
+      "pressed": "-",
+      "correct": true,
+      "delay": 1.849999999999902,
+      "timeout": false
+    },
+    {
+      "index": 36,
+      "asked": "1",
+      "pressed": "1",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 37,
+      "asked": "4",
+      "pressed": "4",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 38,
+      "asked": "3",
+      "pressed": "3",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 39,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.9499999999998892,
+      "timeout": false
+    },
+    {
+      "index": 40,
+      "asked": "-",
+      "pressed": "-",
+      "correct": true,
+      "delay": 1.7499999999999005,
+      "timeout": false
+    },
+    {
+      "index": 41,
+      "asked": "+",
+      "pressed": "+",
+      "correct": true,
+      "delay": 1.9999999999998863,
+      "timeout": false
+    },
+    {
+      "index": 42,
+      "asked": "7",
+      "pressed": "7",
+      "correct": true,
+      "delay": 1.6999999999999034,
+      "timeout": false
+    },
+    {
+      "index": 43,
+      "asked": "5",
+      "pressed": "5",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 44,
+      "asked": "7",
+      "pressed": "7",
+      "correct": true,
+      "delay": 1.899999999999892,
+      "timeout": false
+    },
+    {
+      "index": 45,
+      "asked": "1",
+      "pressed": "1",
+      "correct": true,
+      "delay": 1.7999999999998977,
+      "timeout": false
+    },
+    {
+      "index": 46,
+      "asked": "6",
+      "pressed": "6",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 47,
+      "asked": "9",
+      "pressed": "9",
+      "correct": true,
+      "delay": 1.899999999999892,
+      "timeout": false
+    },
+    {
+      "index": 48,
+      "asked": "3",
+      "pressed": "3",
+      "correct": true,
+      "delay": 1.7999999999998977,
+      "timeout": false
+    },
+    {
+      "index": 49,
+      "asked": "4",
+      "pressed": "4",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    },
+    {
+      "index": 50,
+      "asked": "x",
+      "pressed": "x",
+      "correct": true,
+      "delay": 1.8499999999998948,
+      "timeout": false
+    }
+  ]
+}

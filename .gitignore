@@ -7,3 +7,4 @@ data/*.npz
 *.log
 assets/*.task
 reports/tmp/
+tests/_tmp/

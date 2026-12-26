@@ -25,9 +25,18 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 def draw_text(img: np.ndarray, text: str, org: Tuple[int, int],
               scale: float = 0.6, color=WHITE, thickness: int = 1,
               shadow: bool = True) -> None:
+    """Texte avec un contour noir, pour rester lisible sur n'importe quel fond.
+
+    Attention : dans OpenCV, l'avance entre deux caracteres des polices
+    Hershey depend de l'epaisseur du trait. Dessiner le contour plus epais
+    que le texte produit donc une chaine PLUS LONGUE, dont la fin depasse et
+    apparait comme un texte fantome. On garde la MEME epaisseur et on decale
+    le contour dans les quatre directions.
+    """
     if shadow:
-        cv2.putText(img, text, (org[0] + 1, org[1] + 1), FONT, scale,
-                    (0, 0, 0), thickness + 2, cv2.LINE_AA)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            cv2.putText(img, text, (org[0] + dx, org[1] + dy), FONT, scale,
+                        (0, 0, 0), thickness, cv2.LINE_AA)
     cv2.putText(img, text, org, FONT, scale, color, thickness, cv2.LINE_AA)
 
 
@@ -116,9 +125,9 @@ def draw_expression_bar(img: np.ndarray, expression: str, result: str,
 def draw_status(img: np.ndarray, lines: Sequence[str],
                 origin: Tuple[int, int] = (16, 0), top: int = 110) -> None:
     h, w = img.shape[:2]
-    pad = 8
+    pad = 10
     widths = [cv2.getTextSize(t, FONT, 0.52, 1)[0][0] for t in lines] or [0]
-    box_w = max(widths) + 2 * pad
+    box_w = min(img.shape[1] - origin[0], max(widths) + 3 * pad)
     box_h = len(lines) * 22 + pad
     draw_panel(img, origin[0] - pad, top - pad, box_w, box_h, alpha=0.5)
     for i, text in enumerate(lines):
