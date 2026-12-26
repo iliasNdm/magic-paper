@@ -15,8 +15,8 @@ import numpy as np
 from .boxes import Box, find_boxes, sort_boxes_grid
 from .calculator import Expression
 from .classify import Classifier
-from .config import (DWELL_SECONDS, LOCK_FRAMES, MAX_EXPR_LEN, MODEL_PATH,
-                     WARP_H, WARP_W)
+from .config import (CLASSES, DWELL_SECONDS, LOCK_FRAMES, MAX_EXPR_LEN,
+                     MODEL_PATH, WARP_H, WARP_W)
 from .layout import Key, LayoutTracker
 from .pointer import PointerState
 from .press import DwellPress, PressEvent
@@ -177,7 +177,8 @@ class MagicPaperEngine:
             event = self.press.update(index, sheet_pt, now, symbol)
             state.active_index = index
             state.dwell_progress = self.press.progress
-            if event is not None and event.symbol in ("0123456789+-x/=C"):
+            # un symbole non reconnu ('?') ne declenche aucune action
+            if event is not None and event.symbol in CLASSES:
                 self._apply(event)
                 state.event = event
         elif self.tracker.locked:

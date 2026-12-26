@@ -53,14 +53,31 @@ def train(epochs: int = 15, per_class: int = 1400, batch_size: int = 128,
           lr: float = 1.5e-3, seed: int = 0, extra_dir: str | None = None,
           use_hasy: bool = True, use_mnist: bool = True,
           out_path: str = MODEL_PATH, threads: int = 0,
-          cache: str | None = None) -> Dict:
+          cache: str | None = None,
+          report_dir: str | None = None) -> Dict:
+    """Entraine le modele.
+
+    `report_dir` et `cache` permettent d'isoler un entrainement d'essai :
+    sans cela, un petit entrainement de verification ecraserait les
+    graphiques et le jeu de donnees de l'entrainement de reference.
+    """
     torch.manual_seed(seed)
     np.random.seed(seed)
     if threads > 0:
         torch.set_num_threads(threads)
 
     t0 = time.time()
-    cache = cache or os.path.join(DATA_DIR, "dataset.npz")
+    if report_dir is None and os.path.abspath(out_path) != os.path.abspath(MODEL_PATH):
+        # un entrainement qui ecrit ailleurs que le modele de reference est un
+        # essai : il ne doit pas ecraser les graphiques de reference
+        name = os.path.splitext(os.path.basename(out_path))[0]
+        report_dir = os.path.join(REPORTS_DIR, f"essai_{name}")
+    reports = report_dir or REPORTS_DIR
+    os.makedirs(reports, exist_ok=True)
+    if cache is None:
+        cache = os.path.join(
+            DATA_DIR, "dataset.npz" if reports == REPORTS_DIR
+            else f"dataset_{os.path.basename(reports)}.npz")
     bundle = build_dataset(per_class=per_class, use_hasy=use_hasy,
                            use_mnist=use_mnist, extra_dir=extra_dir, seed=seed)
     save_npz(bundle, cache)
@@ -98,7 +115,7 @@ def train(epochs: int = 15, per_class: int = 1400, batch_size: int = 128,
             loss.backward()
             optimizer.step()
             scheduler.step()
-            loss_sum += float(loss) * len(yb)
+            loss_sum += loss.item() * len(yb)
             correct += int((out.argmax(1) == yb).sum())
             total += len(yb)
         tr_loss, tr_acc = loss_sum / total, correct / total
@@ -122,12 +139,12 @@ def train(epochs: int = 15, per_class: int = 1400, batch_size: int = 128,
     va_loss, va_acc, y_true, y_pred = evaluate(model, val_loader, criterion)
 
     cm = confusion_matrix(y_true, y_pred)
-    os.makedirs(REPORTS_DIR, exist_ok=True)
-    plot_history(history)
-    plot_confusion(cm)
-    plot_per_class_accuracy(cm)
-    save_history(history)
-    np.savetxt(os.path.join(REPORTS_DIR, "confusion_matrix.csv"), cm,
+    plot_history(history, os.path.join(reports, "training_curves.png"))
+    plot_confusion(cm, os.path.join(reports, "confusion_matrix.png"))
+    plot_per_class_accuracy(cm,
+                            os.path.join(reports, "per_class_accuracy.png"))
+    save_history(history, os.path.join(reports, "history.json"))
+    np.savetxt(os.path.join(reports, "confusion_matrix.csv"), cm,
                fmt="%d", delimiter=",")
 
     meta = {
@@ -144,7 +161,7 @@ def train(epochs: int = 15, per_class: int = 1400, batch_size: int = 128,
         "n_val": int(len(bundle.val_y)),
     }
     save_model(model, out_path, meta)
-    with open(os.path.join(REPORTS_DIR, "train_meta.json"), "w",
+    with open(os.path.join(reports, "train_meta.json"), "w",
               encoding="utf-8") as fh:
         json.dump(meta, fh, indent=2, ensure_ascii=False)
 
@@ -170,12 +187,14 @@ def main() -> None:
     ap.add_argument("--no-mnist", action="store_true")
     ap.add_argument("--out", type=str, default=MODEL_PATH)
     ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--report-dir", default=None,
+                    help="dossier des graphiques (pour isoler un essai)")
     args = ap.parse_args()
     train(epochs=args.epochs, per_class=args.per_class,
           batch_size=args.batch_size, lr=args.lr, seed=args.seed,
           extra_dir=args.extra, use_hasy=not args.no_hasy,
           use_mnist=not args.no_mnist, out_path=args.out,
-          threads=args.threads)
+          threads=args.threads, report_dir=args.report_dir)
 
 
 if __name__ == "__main__":

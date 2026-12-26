@@ -8,3 +8,4 @@ data/*.npz
 assets/*.task
 reports/tmp/
 tests/_tmp/
+reports/essai_*/

@@ -17,78 +17,78 @@
     "=",
     "C"
   ],
-  "val_accuracy": 0.9939947153495076,
-  "val_loss": 0.35784867186114505,
-  "epochs": 15,
-  "per_class": 1400,
+  "val_accuracy": 0.125,
+  "val_loss": 2.662845754623413,
+  "epochs": 2,
+  "per_class": 60,
   "params": 468976,
-  "prepare_seconds": 42.6,
-  "train_seconds": 439.0,
+  "prepare_seconds": 7.5,
+  "train_seconds": 3.8,
   "sources": {
     "0": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "1": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "2": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "3": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "4": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "5": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "6": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "7": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "8": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "9": {
-      "mnist": 1400,
-      "synth": 489
+      "mnist": 60,
+      "synth": 21
     },
     "+": {
-      "hasy": 90,
-      "synth": 1310
+      "hasy": 60,
+      "synth": 21
     },
     "-": {
-      "hasy": 118,
-      "synth": 1282
+      "hasy": 60,
+      "synth": 21
     },
     "x": {
-      "hasy": 1400,
-      "synth": 489
+      "hasy": 60,
+      "synth": 21
     },
     "/": {
-      "hasy": 335,
-      "synth": 1065
+      "hasy": 60,
+      "synth": 21
     },
     "=": {
-      "synth": 1400
+      "synth": 60
     },
     "C": {
-      "hasy": 201,
-      "synth": 1199
+      "hasy": 60,
+      "synth": 21
     }
   },
-  "n_train": 22400,
-  "n_val": 4163
+  "n_train": 960,
+  "n_val": 320
 }

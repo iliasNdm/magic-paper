@@ -19,6 +19,8 @@ IMAGE_DIR = os.path.join(DATA_DIR, "images")
 
 
 def main() -> int:
+    import argparse
+    argparse.ArgumentParser(description=__doc__).parse_args()
     os.makedirs(VIDEO_DIR, exist_ok=True)
     os.makedirs(IMAGE_DIR, exist_ok=True)
 

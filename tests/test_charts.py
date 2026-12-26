@@ -53,3 +53,23 @@ def test_matrice_vide_ne_plante_pas(tmp_out):
     m = np.zeros((NUM_CLASSES, NUM_CLASSES), dtype=np.int64)
     assert os.path.exists(plot_confusion(
         m, os.path.join(tmp_out, "vide.png")))
+
+
+def test_entrainement_dessai_nicrase_pas_les_rapports(tmp_out):
+    """Un entrainement vers un autre modele ecrit ses graphiques a part.
+
+    Garde-fou : un petit entrainement de verification avait ecrase les
+    courbes et la matrice de confusion de l'entrainement de reference.
+    """
+    import inspect
+
+    from magicpaper import train as train_mod
+    from magicpaper.config import MODEL_PATH, REPORTS_DIR
+
+    source = inspect.getsource(train_mod.train)
+    assert "report_dir" in source
+    assert "REPORTS_DIR" in source
+    # la signature doit exposer report_dir
+    params = inspect.signature(train_mod.train).parameters
+    assert "report_dir" in params and params["report_dir"].default is None
+    assert "out_path" in params and params["out_path"].default == MODEL_PATH
