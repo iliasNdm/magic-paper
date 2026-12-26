@@ -365,3 +365,95 @@ def render_video(path: str, scene: Scene, sequence: Sequence[str],
                                    for p in frame_pts]
     return path, {"sheet": all_sheet, "frame": all_frame,
                   "fps": fps, "lead_frames": n_lead}
+
+
+# ------------------------------------------- feuilles a partir d'imagettes
+def draw_symbol_bitmap(img: np.ndarray, bitmap: np.ndarray,
+                       cx: float, cy: float, size: int,
+                       color=(35, 35, 40)) -> None:
+    """Compose une imagette (encre blanche sur fond noir) comme de l'encre.
+
+    Sert a fabriquer des feuilles de test avec de VRAIES ecritures (MNIST,
+    HASYv2) au lieu des traces generes : l'evaluation est alors independante
+    du generateur de glyphes.
+    """
+    bm = bitmap
+    if bm.ndim == 3:
+        bm = cv2.cvtColor(bm, cv2.COLOR_BGR2GRAY)
+    h0, w0 = bm.shape[:2]
+    scale = float(size) / max(h0, w0)
+    bm = cv2.resize(bm, (max(1, int(round(w0 * scale))),
+                         max(1, int(round(h0 * scale)))),
+                    interpolation=cv2.INTER_CUBIC)
+    mh, mw = bm.shape[:2]
+    x0 = int(round(cx - mw / 2))
+    y0 = int(round(cy - mh / 2))
+    H, W = img.shape[:2]
+    if x0 < 0 or y0 < 0 or x0 + mw > W or y0 + mh > H:
+        return
+    alpha = np.clip(bm.astype(np.float32) / 255.0, 0, 1)[..., None]
+    patch = img[y0:y0 + mh, x0:x0 + mw].astype(np.float32)
+    ink = np.array(color, dtype=np.float32)
+    img[y0:y0 + mh, x0:x0 + mw] = (patch * (1 - alpha)
+                                   + ink * alpha).astype(np.uint8)
+
+
+def make_sheet_from_bitmaps(layout: Sequence[Sequence[str]],
+                            pool: Dict[str, List[np.ndarray]],
+                            width: int = SHEET_W, height: int = SHEET_H,
+                            rng: Optional[np.random.Generator] = None,
+                            title: bool = True
+                            ) -> Tuple[np.ndarray, List[Box], List[str]]:
+    """Comme make_sheet, mais les symboles viennent d'images fournies."""
+    if rng is None:
+        rng = np.random.default_rng()
+    layout = [list(r) for r in layout]
+    rows = len(layout)
+    cols = max(len(r) for r in layout)
+
+    paper = np.full((height, width, 3), 247, dtype=np.uint8)
+    paper = np.clip(paper.astype(np.float32)
+                    + rng.normal(0, 3.0, (height, width, 1)),
+                    0, 255).astype(np.uint8)
+    margin_x = int(width * 0.09)
+    top = int(height * (0.20 if title else 0.10))
+    bottom = int(height * 0.94)
+    gap_x = int(width * 0.022)
+    gap_y = int(height * 0.018)
+    cell_w = (width - 2 * margin_x - (cols - 1) * gap_x) // cols
+    cell_h = (bottom - top - (rows - 1) * gap_y) // rows
+    if title:
+        cv2.putText(paper, "MAGIC PAPER", (margin_x, int(height * 0.11)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.5, (60, 60, 70), 3, cv2.LINE_AA)
+
+    boxes: List[Box] = []
+    labels: List[str] = []
+    ink = (int(rng.integers(25, 60)), int(rng.integers(25, 60)),
+           int(rng.integers(30, 70)))
+    thickness = int(rng.integers(3, 5))
+    for r, row in enumerate(layout):
+        for c, sym in enumerate(row):
+            if not sym or sym not in pool or not pool[sym]:
+                continue
+            x = margin_x + c * (cell_w + gap_x)
+            y = top + r * (cell_h + gap_y)
+            draw_hand_rect(paper, x, y, cell_w, cell_h, rng, ink, thickness)
+            bitmap = pool[sym][int(rng.integers(len(pool[sym])))]
+            size = int(min(cell_w, cell_h) * rng.uniform(0.52, 0.66))
+            cx = x + cell_w / 2 + rng.normal(0, cell_w * 0.03)
+            cy = y + cell_h / 2 + rng.normal(0, cell_h * 0.03)
+            draw_symbol_bitmap(paper, bitmap, cx, cy, size, ink)
+            boxes.append(Box(x, y, cell_w, cell_h))
+            labels.append(sym)
+    return paper, boxes, labels
+
+
+def make_scene_from_bitmaps(pool: Dict[str, List[np.ndarray]], seed: int = 0,
+                            frame_w: int = 1280, frame_h: int = 720,
+                            layout: Optional[Sequence[Sequence[str]]] = None,
+                            **kw) -> Scene:
+    rng = np.random.default_rng(seed)
+    layout = layout or DEFAULT_LAYOUT
+    sheet, boxes, labels = make_sheet_from_bitmaps(layout, pool, rng=rng)
+    return compose_scene(sheet, boxes, labels, frame_w, frame_h, rng=rng,
+                         layout=[list(r) for r in layout], **kw)

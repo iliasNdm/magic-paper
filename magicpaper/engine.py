@@ -95,11 +95,25 @@ class MagicPaperEngine:
         self.press_log.clear()
 
     # ------------------------------------------------------------ geometrie
-    def _update_homography(self, frame: np.ndarray) -> bool:
+    def _update_homography(self, frame: np.ndarray,
+                           hand_visible: bool = False) -> bool:
+        """Met a jour l'homographie feuille -> image.
+
+        Point important, decouvert par le test de bout en bout : quand la main
+        passe au-dessus de la feuille, elle coupe un bord ou un coin, et la
+        detection renvoie un quadrilatere FAUX. Toute la grille se decale
+        alors et le doigt appuie sur la mauvaise touche.
+
+        On fige donc la geometrie des qu'une main est visible : la feuille ne
+        bouge pas pendant qu'on s'en sert. Elle est re-mesuree uniquement
+        quand le champ est degage.
+        """
         if self.manual_corners is not None:
             self.corners = self.manual_corners
             self.H = homography_from_corners(self.corners, self.warp_size)
             return True
+        if hand_visible and self.H is not None:
+            return True                      # geometrie gelee
         need = (self.H is None
                 or self.frame_index % self.detect_every == 0)
         if need:
@@ -126,7 +140,8 @@ class MagicPaperEngine:
             state.message = "image vide"
             return state
 
-        if not self._update_homography(frame):
+        hand_visible = bool(pointer.found and pointer.occludes_sheet)
+        if not self._update_homography(frame, hand_visible):
             state.message = "feuille non trouvee - appuyez sur 'm' pour cliquer les 4 coins"
             return state
 
@@ -148,8 +163,7 @@ class MagicPaperEngine:
             preds = None
             if boxes and self.frame_index % self.classify_every == 0:
                 preds = self.classifier.classify_boxes(warped, boxes)
-            self.tracker.update(boxes, preds,
-                                hand_visible=pointer.found and pointer.occludes_sheet)
+            self.tracker.update(boxes, preds, hand_visible=hand_visible)
 
         state.keys = self.tracker.keys
         state.locked = self.tracker.locked
