@@ -441,8 +441,8 @@ efface bien.
 | Exemples d'entrainement | 22 400 (1400 x 16) |
 | Exemples de validation | 4 163 (non augmentes) |
 | Parametres | 468 976 |
-| Preparation des donnees | 43 s |
-| Entrainement (15 epoques) | 439 s (7 min 19 s) |
+| Preparation des donnees | 89 s |
+| Entrainement (15 epoques) | 499 s (8 min 19 s) |
 | **Exactitude de validation** | **99,40 %** |
 
 ![Courbes d'entrainement](reports/training_curves.png)
@@ -525,24 +525,84 @@ Sur 40 scenes de synthese (1280 x 720) :
 
 | Etape | Temps par image |
 |---|---:|
-| Detection de la feuille | 6,0 ms |
+| Detection de la feuille | 6,6 ms |
 | Redressement (homographie) | 1,3 ms |
-| Detection des 16 cases | 7,2 ms |
-| CNN sur 16 imagettes | 22,7 ms |
-| Suivi de main MediaPipe | 11,9 ms |
-| **Phase de recherche** (tout actif) | **26,1 ms** |
-| **Grille verrouillee** (geometrie gelee) | **1,3 ms** |
+| Detection des 16 cases | 7,8 ms |
+| CNN sur 16 imagettes | 22,6 ms |
+| Suivi de main MediaPipe | 12,1 ms |
+| **Phase de recherche** (tout actif) | **24,8 ms** |
+| **Grille verrouillee** (geometrie gelee) | **1,2 ms** |
 
 Verrouillage obtenu en **12 images**, soit **0,6 s** a 20 images/s.
 
 Une fois la grille verrouillee, le cout par image tombe a MediaPipe
-(11,9 ms) + moteur (1,3 ms) ≈ **13 ms**, soit bien au-dela des 30 images/s
+(12,1 ms) + moteur (1,2 ms) ≈ **13 ms**, soit bien au-dela des 30 images/s
 d'une webcam : **l'application est limitee par la camera, pas par le
 calcul.**
 
-### 4.6 Tests automatiques
+### 4.6 Robustesse : qu'est-ce qui lache en premier ?
 
-`python -m pytest tests` → **266 tests, 266 reussis**, en 73 s.
+`python tools/robustness.py --scenes 25`
+
+Un seul chiffre obtenu dans de bonnes conditions ne dit rien d'utile. On
+degrade donc volontairement les images pour voir **ou se situe la rupture**.
+
+**Flou** (ecart-type du flou gaussien, en pixels) :
+
+| flou σ | feuille trouvee | grille complete | exactitude |
+|---:|---:|---:|---:|
+| 0,0 | 25/25 | 25/25 | 100 % |
+| 0,8 | 25/25 | 25/25 | 100 % |
+| 1,5 | 25/25 | 24/25 | 100 % |
+| 2,5 | 25/25 | **6/25** | 100 % |
+| 4,0 | 25/25 | **0/25** | — |
+| 6,0 | 25/25 | **0/25** | — |
+
+**C'est la mise au point qui lache en premier, et elle lache brutalement.**
+Entre σ = 1,5 et σ = 2,5 on passe de 24 grilles completes a 6, puis a zero.
+La feuille reste trouvee (ses bords sont une grande structure), mais **les
+traits des cases disparaissent** : le seuillage adaptatif ne retrouve plus
+de contour ferme. Consequence pratique : **une camera bien mise au point est
+plus importante qu'un bon eclairage.**
+
+**Bruit** (ecart-type, en niveaux de gris) :
+
+| bruit σ | feuille | grille complete | exactitude |
+|---:|---:|---:|---:|
+| 0 | 25/25 | 25/25 | 100 % |
+| 5 | 25/25 | 25/25 | 100 % |
+| 12 | 25/25 | 25/25 | 100 % |
+| 20 | 25/25 | 25/25 | 98,5 % |
+| 30 | 25/25 | 25/25 | 81,0 % |
+| 45 | 25/25 | 25/25 | 70,0 % |
+
+Le bruit se comporte a l'inverse du flou : **la geometrie resiste
+completement** (25 grilles sur 25 jusqu'a σ = 45) mais **la reconnaissance
+se degrade progressivement**. Pas de rupture : une degradation douce, donc
+previsible. En pratique, le bruit vient d'un capteur dans la penombre :
+ajouter de la lumiere suffit.
+
+**Perspective** (1,0 = inclinaison nominale) :
+
+| inclinaison | feuille | grille complete | exactitude |
+|---:|---:|---:|---:|
+| 0,5 | 25/25 | 25/25 | 100 % |
+| 1,0 | 25/25 | 25/25 | 100 % |
+| 2,0 | 25/25 | 25/25 | 100 % |
+| 3,0 | 25/25 | 25/25 | 100 % |
+| 4,0 | 25/25 | 24/25 | 100 % |
+
+**La perspective ne pose pratiquement aucun probleme** — ce qui est attendu :
+c'est exactement ce que l'homographie corrige, et elle le fait exactement.
+Il n'est donc pas necessaire de placer la camera parfaitement a la verticale.
+
+**Resume pour l'utilisateur :** soignez la **mise au point** avant tout ;
+ajoutez de la **lumiere** si l'image est bruitee ; ne vous inquietez pas de
+l'**angle** de la camera.
+
+### 4.7 Tests automatiques
+
+`python -m pytest tests` → **269 tests, 269 reussis**, en 43 s.
 
 | Fichier | Ce qu'il couvre |
 |---|---|
@@ -645,7 +705,7 @@ calcul.**
 
 La chaine complete fonctionne de bout en bout, sans camera, et de facon
 reproductible : une video de synthese entre, `12 + 7 = 19` sort, et les
-266 tests le verifient a chaque execution.
+269 tests le verifient a chaque execution.
 
 Les mesures sont bonnes — 99,40 % en validation, 99,17 % a travers le
 pipeline complet sur des images jamais vues, 50 appuis guides sur 50 — mais

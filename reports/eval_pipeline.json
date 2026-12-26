@@ -1,11 +1,12 @@
 {
+  "mode": "glyphes_synthetiques",
   "scenes": 60,
   "scenes_avec_16_cases": 60,
   "taux_detection_grille": 1.0,
   "symboles_testes": 960,
   "exactitude_pipeline": 1.0,
   "confiance_moyenne": 0.966466038239499,
-  "secondes": 21.7,
+  "secondes": 20.0,
   "par_classe": {
     "0": 1.0,
     "1": 1.0,

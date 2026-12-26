@@ -1,0 +1,189 @@
+[
+  {
+    "axe": "flou",
+    "flou": 0.0,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "flou",
+    "flou": 0.8,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "flou",
+    "flou": 1.5,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 24,
+    "scenes": 25,
+    "symboles": 384,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "flou",
+    "flou": 2.5,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 6,
+    "scenes": 25,
+    "symboles": 96,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "flou",
+    "flou": 4.0,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 0,
+    "scenes": 25,
+    "symboles": 0,
+    "exactitude": null
+  },
+  {
+    "axe": "flou",
+    "flou": 6.0,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 0,
+    "scenes": 25,
+    "symboles": 0,
+    "exactitude": null
+  },
+  {
+    "axe": "bruit",
+    "flou": 0.8,
+    "bruit": 0.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "bruit",
+    "flou": 0.8,
+    "bruit": 5.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "bruit",
+    "flou": 0.8,
+    "bruit": 12.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "bruit",
+    "flou": 0.8,
+    "bruit": 20.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 0.985
+  },
+  {
+    "axe": "bruit",
+    "flou": 0.8,
+    "bruit": 30.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 0.81
+  },
+  {
+    "axe": "bruit",
+    "flou": 0.8,
+    "bruit": 45.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 0.7
+  },
+  {
+    "axe": "perspective",
+    "flou": 0.8,
+    "bruit": 4.0,
+    "perspective": 0.5,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "perspective",
+    "flou": 0.8,
+    "bruit": 4.0,
+    "perspective": 1.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "perspective",
+    "flou": 0.8,
+    "bruit": 4.0,
+    "perspective": 2.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "perspective",
+    "flou": 0.8,
+    "bruit": 4.0,
+    "perspective": 3.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 25,
+    "scenes": 25,
+    "symboles": 400,
+    "exactitude": 1.0
+  },
+  {
+    "axe": "perspective",
+    "flou": 0.8,
+    "bruit": 4.0,
+    "perspective": 4.0,
+    "feuilles_trouvees": 25,
+    "grilles_completes": 24,
+    "scenes": 25,
+    "symboles": 384,
+    "exactitude": 1.0
+  }
+]

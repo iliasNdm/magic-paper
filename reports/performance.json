@@ -1,0 +1,14 @@
+{
+  "feuilles_detectees_sur_40": 40,
+  "erreur_coins_moyenne_px": 2.82,
+  "erreur_coins_pire_px": 7.61,
+  "ms_detection_feuille": 6.6,
+  "ms_redressement": 1.3,
+  "ms_detection_cases": 7.8,
+  "ms_cnn_16": 22.6,
+  "ms_mediapipe": 12.1,
+  "ms_phase_recherche": 24.8,
+  "ms_grille_verrouillee": 1.2,
+  "images_avant_verrouillage": 12,
+  "machine": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+}

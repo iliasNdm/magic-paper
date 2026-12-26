@@ -170,16 +170,21 @@ REM ou
 .venv\Scripts\python.exe -m pytest tests -v
 ```
 
-266 tests, dont un test complet qui calcule `12 + 7 = 19` sur une video de
+269 tests, dont un test complet qui calcule `12 + 7 = 19` sur une video de
 synthese, sans camera.
 
 ### Autres
 
 ```bat
+.venv\Scripts\python.exe tools\reproduce_all.py              REM TOUTES les mesures du rapport
 .venv\Scripts\python.exe tools\make_demo.py                  REM images + videos de demo
 .venv\Scripts\python.exe tools\eval_pipeline.py --holdout    REM exactitude du pipeline
+.venv\Scripts\python.exe tools\robustness.py                 REM flou / bruit / perspective
 .venv\Scripts\python.exe -m magicpaper.train --epochs 20     REM reentrainer
 ```
+
+> `reproduce_all.py` regenere **tous** les chiffres et graphiques de
+> `RAPPORT.md` en une commande (sauf ceux qui demandent une vraie camera).
 
 ---
 
@@ -221,9 +226,11 @@ computer_vision_project/
 │   ├─ capture_handwriting.py   capture + reentrainement
 │   ├─ live_eval.py             50 appuis guides
 │   ├─ eval_pipeline.py         exactitude du pipeline complet
+│   ├─ robustness.py            degradation (flou, bruit, perspective)
+│   ├─ reproduce_all.py         regenere toutes les mesures du rapport
 │   └─ make_demo.py             images et videos de demonstration
 │
-├─ tests/                  266 tests automatiques
+├─ tests/                  269 tests automatiques
 ├─ models/cnn16.pt         le modele entraine
 ├─ data/                   MNIST, HASYv2, videos, votre ecriture
 ├─ reports/                graphiques, mesures, captures
@@ -247,9 +254,16 @@ computer_vision_project/
 | 16 cases trouvees sur 16 | 60 / 60 |
 | Erreur sur les coins de la feuille | 2,8 px en moyenne (pire : 7,6) |
 | 50 appuis guides simules | 50 justes, 0 faux, delai moyen 1,83 s |
-| Vitesse, grille verrouillee | 1,3 ms par image |
-| Suivi de main MediaPipe | 11,9 ms par image |
-| Tests | 266 / 266 |
+| Vitesse, grille verrouillee | 1,2 ms par image |
+| Suivi de main MediaPipe | 12,1 ms par image |
+| Tests | 269 / 269 |
+
+**Ce qui lache en premier** (mesure par `tools/robustness.py`) : la **mise au
+point**. Jusqu'a un flou d'ecart-type 1,5 px tout va bien ; a 2,5 px on ne
+trouve plus que 6 grilles sur 25 ; a 4 px, plus aucune. Le **bruit** degrade
+en douceur (100 % jusqu'a σ = 12, 81 % a σ = 30) et l'**angle** de la camera
+n'a presque aucun effet. Donc : soignez la mise au point, ajoutez de la
+lumiere si besoin, et ne vous souciez pas de l'angle.
 
 Details et limites : voir `RAPPORT.md`.
 **Ces chiffres sont mesures sur des images de synthese.** La mesure avec

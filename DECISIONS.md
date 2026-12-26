@@ -257,13 +257,52 @@ Les deux sont dans `reports/eval_pipeline.json` et
 - **Horloge logique** (`VideoSource.timestamp()`) : temps reel pour une
   camera, temps **video** pour un fichier. Sans cela, rejouer une video plus
   vite que le temps reel fausserait le maintien de 0,5 s.
-- **Suite de tests** : 266 tests, dont le test de reference `12+7 = 19`.
+- **Suite de tests** : 269 tests, dont le test de reference `12+7 = 19`.
 - **Mode piano** ajoute une fois tout le reste fonctionnel, comme demande.
   Gamme de do majeur sur deux octaves, dans l'ordre de lecture de la grille.
 
 ---
 
-## 15. Ce qui n'a pas ete fait, et pourquoi
+## 15. Mesurer la rupture, pas seulement le meilleur cas
+
+Un seul chiffre obtenu dans de bonnes conditions ne dit rien d'utile. J'ai
+donc ajoute `tools/robustness.py`, qui degrade volontairement les images.
+
+Resultat le plus utile du projet apres le bug de la section 8 :
+
+- **flou** : rupture brutale entre σ = 1,5 (24 grilles / 25) et σ = 2,5
+  (6 / 25), puis zero a σ = 4. La feuille reste trouvee, mais les traits des
+  cases disparaissent ;
+- **bruit** : la geometrie ne bouge pas (25 / 25 jusqu'a σ = 45), seule la
+  reconnaissance se degrade, et progressivement (100 % → 70 %) ;
+- **perspective** : aucun effet mesurable jusqu'a 4 fois l'inclinaison
+  nominale.
+
+**Conclusion contre-intuitive, repercutee dans `TEST_ME.md` :** pour ce
+systeme, la **mise au point** compte plus que l'eclairage, et **l'angle de
+la camera ne compte presque pas**.
+
+---
+
+## 16. Un entrainement d'essai a ecrase les graphiques de reference
+
+`train()` ecrivait toujours dans `reports/`. Un entrainement de
+verification a 2 epoques a donc remplace les courbes et la matrice de
+confusion de l'entrainement de reference, ainsi que `data/dataset.npz` dont
+depend l'evaluation sur donnees de validation.
+
+**Correction :** un entrainement dont `--out` n'est pas le modele de
+reference ecrit desormais ses graphiques dans `reports/essai_<nom>/` et son
+cache dans un fichier separe. Un test (`test_charts.py`) verrouille ce
+comportement.
+
+Le modele de reference a ete reentraine entierement : il redonne **exactement**
+les memes chiffres (99,40 %, memes valeurs epoque par epoque), ce qui
+confirme au passage que l'entrainement est **deterministe**.
+
+---
+
+## 17. Ce qui n'a pas ete fait, et pourquoi
 
 - **Pas de detection de contact reelle** (ombre du doigt, stereo, capteur de
   profondeur) : hors du materiel disponible. Voir "pistes" dans `RAPPORT.md`.
