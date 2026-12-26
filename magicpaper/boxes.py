@@ -113,8 +113,52 @@ def find_boxes(warped: np.ndarray,
     for b in boxes:
         if all(_iou(b, k) < 0.55 for k in kept):
             kept.append(b)
+
+    kept = _drop_merged(kept)
+    kept = _filter_by_median_size(kept)
     kept.sort(key=lambda b: (b.center[1], b.center[0]))
     return kept
+
+
+def _covers(outer: Box, inner: Box, ratio: float = 0.85) -> bool:
+    """`outer` contient-il l'essentiel de `inner` ?"""
+    x1 = max(outer.x, inner.x)
+    y1 = max(outer.y, inner.y)
+    x2 = min(outer.x + outer.w, inner.x + inner.w)
+    y2 = min(outer.y + outer.h, inner.y + inner.h)
+    if x2 <= x1 or y2 <= y1:
+        return False
+    return (x2 - x1) * (y2 - y1) >= ratio * inner.area
+
+
+def _drop_merged(boxes: List[Box]) -> List[Box]:
+    """Retire les cases "fusionnees" : deux touches dont les traits se touchent
+    produisent un grand rectangle qui en contient deux plus petits."""
+    out: List[Box] = []
+    for b in boxes:
+        contained = [o for o in boxes
+                     if o is not b and o.area < 0.7 * b.area and _covers(b, o)]
+        if len(contained) >= 2:
+            continue
+        out.append(b)
+    return out
+
+
+def _filter_by_median_size(boxes: List[Box],
+                           low: float = 0.40, high: float = 1.85) -> List[Box]:
+    """Les touches d'une calculatrice dessinee ont des tailles comparables.
+
+    On rejette donc ce qui est bien plus petit (trou d'un '0', poussiere) ou
+    bien plus grand (deux cases fusionnees, cadre general) que la mediane.
+    """
+    if len(boxes) < 5:
+        return boxes
+    areas = np.array([b.area for b in boxes], dtype=np.float64)
+    med = float(np.median(areas))
+    if med <= 0:
+        return boxes
+    keep = [b for b in boxes if low * med <= b.area <= high * med]
+    return keep if len(keep) >= 4 else boxes
 
 
 def sort_boxes_grid(boxes: List[Box], row_tol: float = 0.6) -> List[Box]:

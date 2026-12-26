@@ -43,7 +43,8 @@ def _quad_from_contour(contour: np.ndarray) -> Optional[np.ndarray]:
 
 
 def detect_sheet(frame: np.ndarray,
-                 min_area_ratio: float = 0.12) -> Optional[np.ndarray]:
+                 min_area_ratio: float = 0.12,
+                 max_area_ratio: float = 0.96) -> Optional[np.ndarray]:
     """Renvoie les 4 coins de la feuille, ou None.
 
     Deux strategies successives :
@@ -75,6 +76,9 @@ def detect_sheet(frame: np.ndarray,
 
     best: Optional[np.ndarray] = None
     best_area = min_area_ratio * frame_area
+    area_cap = max_area_ratio * frame_area   # une "feuille" qui remplit toute
+                                             # l'image n'en est pas une : on
+                                             # doit voir ses 4 coins.
     for mask in candidates:
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL,
                                        cv2.CHAIN_APPROX_SIMPLE)
@@ -86,7 +90,7 @@ def detect_sheet(frame: np.ndarray,
             if quad is None:
                 continue
             quad_area = cv2.contourArea(quad.astype(np.float32))
-            if quad_area < best_area:
+            if quad_area < best_area or quad_area > area_cap:
                 continue
             # le quadrilatere doit bien remplir son contour (pas une forme folle)
             if quad_area > 0 and area / quad_area < 0.6:
