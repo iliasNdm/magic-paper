@@ -51,9 +51,9 @@ def plot_history(history: Dict[str, List[float]],
     best = float(np.max(history["val_acc"])) * 100
     best_e = int(np.argmax(history["val_acc"])) + 1
     ax.axhline(best, color=ORANGE, lw=0.9, ls="--", alpha=0.6)
-    ax.annotate(f"meilleure validation : {best:.2f} % (epoque {best_e})",
-                xy=(best_e, best), xytext=(0.35, 0.12),
-                textcoords="axes fraction", fontsize=9, color="#444")
+    ax.text(0.04, 0.08, f"meilleure validation : {best:.2f} % "
+            f"(epoque {best_e})", transform=ax.transAxes, fontsize=9,
+            color="#444")
     ax.set_xlabel("epoque")
     ax.set_ylabel("exactitude (%)")
     ax.set_title("Exactitude")
