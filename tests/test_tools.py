@@ -172,3 +172,29 @@ def test_simulation_courte():
     assert len(res.trials) == 4
     assert res.n_correct == 4, [t.__dict__ for t in res.trials]
     assert all(0.5 < t.delay < 5.0 for t in res.trials)
+
+
+# ------------------------------------------------- outils reproductibles
+def test_les_outils_sont_importables():
+    """Chaque outil doit s'importer sans effet de bord (pas de camera ouverte)."""
+    import importlib
+    for nom in ("live_eval", "capture_handwriting", "eval_pipeline",
+                "make_demo", "robustness", "reproduce_all"):
+        mod = importlib.import_module(nom)
+        assert mod.__doc__, f"{nom} doit avoir une docstring"
+
+
+def test_robustness_une_condition():
+    """Le balayage de robustesse tourne et renvoie des chiffres coherents."""
+    from conftest import needs_model
+    import os
+    from magicpaper.config import MODEL_PATH
+    if not os.path.exists(MODEL_PATH):
+        pytest.skip("modele non entraine")
+    from robustness import one_condition
+    from magicpaper.classify import Classifier
+    r = one_condition(Classifier(), n_scenes=3, seed0=9000,
+                      blur=0.8, noise=4.0, tilt=1.0)
+    assert r["scenes"] == 3
+    assert r["feuilles_trouvees"] <= 3
+    assert r["exactitude"] is None or 0.0 <= r["exactitude"] <= 1.0
