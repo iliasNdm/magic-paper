@@ -1,8 +1,7 @@
-"""Evaluation d'une expression arithmetique SANS eval().
+"""Evaluation d'une expression arithmetique sans eval().
 
-On fait une analyse lexicale (tokenisation) puis l'algorithme de la gare de
-triage (shunting-yard) de Dijkstra pour passer en notation polonaise inverse
-(NPI / RPN), enfin une evaluation sur pile.
+Tokenisation, puis shunting-yard vers la notation polonaise inverse, puis
+evaluation sur pile.
 """
 from __future__ import annotations
 
@@ -22,12 +21,8 @@ class CalculatorError(Exception):
     """Expression invalide ou operation impossible."""
 
 
-# ---------------------------------------------------------------- tokens
 def tokenize(expr: str) -> List[Tuple[str, str]]:
-    """Transforme '12+7' en [('num','12'), ('op','+')].
-
-    Les chiffres consecutifs sont regroupes en un seul nombre.
-    """
+    """Transforme '12+7' en [('num','12'), ('op','+')]."""
     tokens: List[Tuple[str, str]] = []
     i = 0
     n = len(expr)
@@ -89,7 +84,6 @@ def to_rpn(tokens: List[Tuple[str, str]]) -> List[Tuple[str, str]]:
 
 
 def eval_rpn(rpn: List[Tuple[str, str]]) -> float:
-    """Evalue une liste postfixe sur une pile."""
     stack: List[float] = []
     for kind, value in rpn:
         if kind == "num":
@@ -115,14 +109,13 @@ def eval_rpn(rpn: List[Tuple[str, str]]) -> float:
 
 
 def evaluate(expr: str) -> float:
-    """Chaine -> valeur numerique. Leve CalculatorError si invalide."""
+    """Leve CalculatorError si l'expression est invalide."""
     if not expr.strip():
         raise CalculatorError("Expression vide")
     return eval_rpn(to_rpn(tokenize(expr)))
 
 
 def format_result(value: float) -> str:
-    """Affichage compact : entier si possible, sinon 6 decimales max."""
     if value != value or value in (float("inf"), float("-inf")):
         return "Erreur"
     if abs(value - round(value)) < 1e-9:
@@ -142,10 +135,7 @@ def safe_evaluate(expr: str) -> Tuple[Optional[float], str]:
     return value, format_result(value)
 
 
-# ---------------------------------------------------------- etat machine
 class Expression:
-    """Petite machine a etats : on empile des symboles, '=' calcule, 'C' efface."""
-
     def __init__(self, max_len: int = 32) -> None:
         self.max_len = max_len
         self.text = ""
@@ -158,7 +148,7 @@ class Expression:
         self.error = ""
 
     def press(self, symbol: str) -> None:
-        """Applique une touche. Ne leve jamais d'exception."""
+        """Ne leve jamais d'exception."""
         if symbol == "C":
             self.clear()
             return
@@ -173,8 +163,7 @@ class Expression:
                 self.error = ""
                 self.result_text = text
             return
-        # Un nouveau symbole apres un resultat : on repart du resultat si c'est
-        # un operateur, sinon on recommence a zero.
+        # apres un resultat : un operateur enchaine dessus, un chiffre recommence
         if self.result_text and not self.error:
             if symbol in OPERATORS:
                 self.text = self.result_text
@@ -184,7 +173,7 @@ class Expression:
         self.error = ""
         if len(self.text) >= self.max_len:
             return
-        # On evite deux operateurs colles (le 2e remplace le 1er).
+        # deux operateurs colles : le 2e remplace le 1er
         if symbol in OPERATORS and self.text and self.text[-1] in OPERATORS:
             self.text = self.text[:-1] + symbol
             return

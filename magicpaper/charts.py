@@ -12,7 +12,7 @@ import numpy as np
 
 from .config import CLASSES, REPORTS_DIR, pretty
 
-# palette sobre, lisible en noir et blanc comme en couleur
+# palette sobre, lisible imprimee en noir et blanc
 BLUE = "#2f6fb0"
 ORANGE = "#d8762a"
 GRID = "#d9dde2"
@@ -29,7 +29,7 @@ def _style(ax) -> None:
 
 def plot_history(history: Dict[str, List[float]],
                  path: Optional[str] = None) -> str:
-    """Deux panneaux : perte et exactitude, train vs validation."""
+    """Deux panneaux : perte et exactitude, entrainement contre validation."""
     path = path or os.path.join(REPORTS_DIR, "training_curves.png")
     epochs = np.arange(1, len(history["train_loss"]) + 1)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), dpi=130)

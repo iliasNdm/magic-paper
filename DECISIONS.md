@@ -278,7 +278,7 @@ Resultat le plus utile du projet apres le bug de la section 8 :
 - **perspective** : aucun effet mesurable jusqu'a 4 fois l'inclinaison
   nominale.
 
-**Conclusion contre-intuitive, repercutee dans `TEST_ME.md` :** pour ce
+**Conclusion contre-intuitive :** pour ce
 systeme, la **mise au point** compte plus que l'eclairage, et **l'angle de
 la camera ne compte presque pas**.
 

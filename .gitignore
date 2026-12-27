@@ -1,11 +1,53 @@
+# environnement et caches Python
 .venv/
+venv/
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# jeux de donnees : se telechargent avec tools/download_data.py
 data/torchvision/
 data/hasy/
+data/handwriting/
 data/*.npz
-*.log
+
+# modele MediaPipe : se telecharge avec tools/download_data.py
 assets/*.task
+
+# sons fabriques au premier lancement
+assets/*.wav
+
+# images et videos generees pour les tests et la demo
+data/images/
+data/videos/
+*.avi
+*.mp4
+
+# modeles d'essai : seul le modele final est publie
+models/*.pt
+!models/cnn16.pt
+
+# sorties temporaires et essais
 reports/tmp/
-tests/_tmp/
 reports/essai_*/
+tests/_tmp/
+*.log
+
+# notes personnelles
+QUESTIONS.md
+TEST_ME.md
+
+# secrets et reglages locaux
+.env
+.claude/
+
+# editeurs
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini

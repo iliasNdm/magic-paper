@@ -10,7 +10,7 @@ import numpy as np
 
 
 class VideoSource:
-    """Enveloppe autour de cv2.VideoCapture, camera ou fichier."""
+    """Camera ou fichier video, meme interface."""
 
     def __init__(self, source: str | int = 0, width: int = 1280,
                  height: int = 720, loop: bool = False,
@@ -55,10 +55,10 @@ class VideoSource:
         return ok, frame
 
     def timestamp(self) -> float:
-        """Horloge logique : temps reel pour une camera, temps video sinon.
+        """Temps reel pour une camera, temps de la video pour un fichier.
 
-        Indispensable pour que le maintien de 0,5 s soit mesure correctement
-        quand on rejoue un fichier plus vite que le temps reel.
+        Sans ca, rejouer un fichier plus vite que le temps reel fausserait la
+        mesure du maintien de 0,5 s.
         """
         if self.is_file:
             ms = self.cap.get(cv2.CAP_PROP_POS_MSEC)
@@ -88,7 +88,7 @@ class VideoSource:
 
 
 def parse_source(text: str | int) -> str | int:
-    """'0' -> 0 (camera), 'video.mp4' -> chemin."""
+    """'0' devient l'entier 0 (camera), le reste reste un chemin."""
     if isinstance(text, int):
         return text
     return int(text) if str(text).isdigit() else str(text)

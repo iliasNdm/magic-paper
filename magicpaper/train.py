@@ -25,7 +25,7 @@ from .model import SmallCNN, count_parameters, save_model
 
 
 def to_tensor(x: np.ndarray) -> torch.Tensor:
-    """uint8 (N,28,28) -> float32 (N,1,28,28) normalise dans [0,1]."""
+    """uint8 (N,28,28) -> float32 (N,1,28,28) dans [0,1]."""
     t = torch.from_numpy(x).float().div_(255.0).unsqueeze(1)
     return t
 
@@ -57,9 +57,9 @@ def train(epochs: int = 15, per_class: int = 1400, batch_size: int = 128,
           report_dir: str | None = None) -> Dict:
     """Entraine le modele.
 
-    `report_dir` et `cache` permettent d'isoler un entrainement d'essai :
-    sans cela, un petit entrainement de verification ecraserait les
-    graphiques et le jeu de donnees de l'entrainement de reference.
+    `report_dir` et `cache` isolent un entrainement d'essai : sans eux, un
+    entrainement de verification a 2 epoques ecrase les graphiques et le jeu de
+    donnees de l'entrainement de reference. C'est arrive.
     """
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -68,8 +68,7 @@ def train(epochs: int = 15, per_class: int = 1400, batch_size: int = 128,
 
     t0 = time.time()
     if report_dir is None and os.path.abspath(out_path) != os.path.abspath(MODEL_PATH):
-        # un entrainement qui ecrit ailleurs que le modele de reference est un
-        # essai : il ne doit pas ecraser les graphiques de reference
+        # ecrire ailleurs que le modele de reference = un essai, donc a isoler
         name = os.path.splitext(os.path.basename(out_path))[0]
         report_dir = os.path.join(REPORTS_DIR, f"essai_{name}")
     reports = report_dir or REPORTS_DIR

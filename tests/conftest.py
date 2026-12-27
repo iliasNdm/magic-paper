@@ -21,7 +21,7 @@ def tmp_out():
 
 @pytest.fixture(scope="session")
 def scene():
-    """Une scene synthetique deterministe (meme image a chaque execution)."""
+    """Scene synthetique deterministe : la meme image a chaque execution."""
     return make_scene(seed=42)
 
 

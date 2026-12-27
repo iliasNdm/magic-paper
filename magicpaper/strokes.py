@@ -1,14 +1,12 @@
-"""Generateur de glyphes "ecrits a la main" a partir de traces vectoriels.
+"""Generateur de glyphes ecrits a la main, a partir de traces vectoriels.
 
-Sert deux buts :
-  * fabriquer des donnees synthetiques quand une classe manque dans les jeux
-    de donnees reels (HASYv2 / MNIST) ;
-  * dessiner les feuilles de test synthetiques (test sans camera).
+Sert a fabriquer les classes absentes des jeux de donnees reels, et a dessiner
+les feuilles de test.
 
-Chaque symbole est decrit par une liste de traits ; un trait est une liste de
-points de controle dans le carre unite [0,1]x[0,1] (y vers le bas).
-On ajoute du bruit sur les points, on interpole (Catmull-Rom) puis on trace
-avec une epaisseur variable : cela imite un feutre tenu a la main.
+Un symbole est une liste de traits, chaque trait une liste de points de
+controle dans le carre unite, y vers le bas. On bruite les points, on
+interpole, puis on trace avec une epaisseur variable : de quoi imiter un
+feutre tenu a la main plutot qu'une police.
 """
 from __future__ import annotations
 
@@ -22,10 +20,9 @@ Point = Sequence[float]
 Stroke = List[Point]
 
 
-# --------------------------------------------------------------- helpers
 def _arc(cx: float, cy: float, rx: float, ry: float,
          a0: float, a1: float, n: int = 14) -> Stroke:
-    """Points sur un arc d'ellipse, angles en degres."""
+    """Angles en degres."""
     angles = np.linspace(math.radians(a0), math.radians(a1), n)
     return [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
 
@@ -39,7 +36,6 @@ def _dot(cx: float, cy: float, r: float = 0.045) -> Stroke:
     return _arc(cx, cy, r, r, 0, 350, 9)
 
 
-# ------------------------------------------------------------ dictionnaire
 def _glyph_variants() -> Dict[str, List[List[Stroke]]]:
     g: Dict[str, List[List[Stroke]]] = {}
 
@@ -117,7 +113,7 @@ def _glyph_variants() -> Dict[str, List[List[Stroke]]]:
         [_line(0.16, 0.16, 0.84, 0.84, 7), _line(0.84, 0.16, 0.16, 0.84, 7)],
         [_line(0.18, 0.14, 0.86, 0.88, 7), _line(0.82, 0.16, 0.14, 0.82, 7)],
     ]
-    # obelus : barre + deux points
+    # la classe s'appelle '/' mais on dessine bien un obelus
     g["/"] = [
         [_line(0.12, 0.5, 0.88, 0.5, 7), _dot(0.5, 0.24), _dot(0.5, 0.76)],
         [_line(0.10, 0.52, 0.90, 0.48, 7), _dot(0.48, 0.22, 0.05),
@@ -137,9 +133,9 @@ def _glyph_variants() -> Dict[str, List[List[Stroke]]]:
 GLYPHS = _glyph_variants()
 
 
-# -------------------------------------------------------------- rendering
 def _catmull_rom(points: np.ndarray, samples: int = 8) -> np.ndarray:
-    """Interpolation douce passant par tous les points de controle."""
+    """Catmull-Rom : la courbe passe par tous les points, contrairement a
+    une Bezier."""
     if len(points) < 3:
         return points
     pts = np.vstack([points[0], points, points[-1]])
@@ -166,10 +162,7 @@ def render_glyph(symbol: str,
                  slant: Optional[float] = None,
                  ink: int = 255,
                  background: int = 0) -> np.ndarray:
-    """Dessine un symbole "a la main" dans une image carree `size`x`size`.
-
-    Par defaut : encre blanche sur fond noir (convention MNIST).
-    """
+    """Par defaut encre blanche sur fond noir, comme MNIST."""
     if rng is None:
         rng = np.random.default_rng()
     if symbol not in GLYPHS:
@@ -179,7 +172,7 @@ def render_glyph(symbol: str,
         variant = int(rng.integers(len(variants)))
     strokes = variants[variant % len(variants)]
 
-    hi = max(96, size * 4)          # on dessine en haute resolution
+    hi = max(96, size * 4)          # on dessine en grand puis on reduit : anti-crenelage
     canvas = np.zeros((hi, hi), dtype=np.uint8)
 
     if thickness is None:
@@ -193,7 +186,7 @@ def render_glyph(symbol: str,
     scale = (1.0 - 2 * margin) * hi
     theta = math.radians(rotate_deg)
     cos_t, sin_t = math.cos(theta), math.sin(theta)
-    # petit etirement anisotrope, comme une ecriture un peu etroite ou large
+    # etirement inegal en x et y : une ecriture etroite ou large
     sx = rng.uniform(0.88, 1.12)
     sy = rng.uniform(0.88, 1.12)
 
@@ -211,7 +204,7 @@ def render_glyph(symbol: str,
         smooth = _catmull_rom(pts, samples=6)
         px = to_px(smooth)
         px = np.clip(px, 0, hi - 1).astype(np.int32)
-        # epaisseur legerement variable le long du trait
+        # epaisseur variable le long du trait, comme une pression de main
         n = len(px) - 1
         for k in range(n):
             w = base_px * (1.0 + 0.22 * math.sin(k / max(1, n) * math.pi * 1.7))
@@ -229,5 +222,5 @@ def render_glyph(symbol: str,
 
 
 def render_glyph_mask(symbol: str, size: int, rng=None, **kw) -> np.ndarray:
-    """Masque de l'encre (0..255), utile pour dessiner sur une feuille."""
+    """Masque de l'encre, 0 a 255."""
     return render_glyph(symbol, size=size, rng=rng, **kw)

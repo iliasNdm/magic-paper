@@ -1,9 +1,7 @@
 """Sources de pointage interchangeables.
 
-Tout le reste de l'application ne connait qu'une interface :
-    update(frame, now) -> PointerState
-Cela permet de tester le pipeline complet sans camera ni main reelle,
-et d'offrir un mode souris.
+Tout passe par update(frame, now) -> PointerState, ce qui permet de tester le
+pipeline complet sans camera ni main reelle, et d'offrir un mode souris.
 """
 from __future__ import annotations
 
@@ -17,7 +15,7 @@ from .hands import HandTracker, Smoother
 
 @dataclass
 class PointerState:
-    """Position du pointeur dans l'image camera."""
+    """Position dans l'image camera, pas dans la feuille redressee."""
     found: bool
     point: Optional[Tuple[float, float]] = None
     landmarks: Optional[np.ndarray] = None
@@ -62,7 +60,6 @@ class HandPointer(PointerSource):
 
 
 class MousePointer(PointerSource):
-    """Mode souris : la souris remplace le doigt (test sans main)."""
     name = "souris"
 
     def __init__(self) -> None:
@@ -85,7 +82,7 @@ class MousePointer(PointerSource):
 
 
 class ScriptedPointer(PointerSource):
-    """Trajectoire connue d'avance : sert aux tests automatiques."""
+    """Trajectoire fixee d'avance, pour les tests automatiques."""
     name = "script"
 
     def __init__(self, points: Sequence[Optional[Tuple[float, float]]],

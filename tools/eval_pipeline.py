@@ -1,8 +1,8 @@
-"""Mesure l'exactitude de reconnaissance SUR LE PIPELINE COMPLET.
+"""Mesure l'exactitude de reconnaissance sur le pipeline complet.
 
-C'est le chiffre honnete : on part d'images de camera synthetiques, on
-redresse la feuille, on detecte les cases, on decoupe les symboles et on les
-classe. Rien n'est pris directement dans le jeu de donnees.
+On part d'images de camera, on redresse, on detecte les cases, on decoupe et
+on classe. Aucune imagette n'est prise directement dans le jeu de donnees :
+c'est ce qui rend le chiffre comparable a un usage reel.
 
     python tools/eval_pipeline.py --scenes 60
 """
@@ -28,10 +28,10 @@ from magicpaper.synth import make_scene, make_scene_from_bitmaps
 
 
 def holdout_pool(path: str = os.path.join("data", "dataset.npz")) -> dict:
-    """Images de VALIDATION (jamais vues a l'entrainement), par classe.
+    """Images de validation, par classe : jamais vues a l'entrainement.
 
-    Elles viennent de MNIST, de HASYv2 et du generateur synthetique, mais ce
-    sont d'autres exemplaires que ceux utilises pour apprendre.
+    Sans ca, le generateur qui dessine la feuille de test est aussi celui qui a
+    fourni les donnees d'entrainement, et la mesure se note elle-meme.
     """
     bundle = load_npz(path)
     pool = {c: [] for c in CLASSES}
@@ -64,7 +64,7 @@ def evaluate(n_scenes: int = 60, model_path: str = MODEL_PATH,
         if len(cases) != len(sc.boxes):
             continue
         scenes_ok += 1
-        # apparier chaque case detectee a la case verite la plus proche
+        # apparie chaque case detectee a la case verite la plus proche
         verite = np.array([b.center for b in sc.boxes])
         preds = clf.classify_boxes(warped, cases)
         for case, (sym, conf) in zip(cases, preds):

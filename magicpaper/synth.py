@@ -1,11 +1,9 @@
-"""Generateur de scenes synthetiques : feuilles et videos "comme une camera".
+"""Generateur de scenes synthetiques : feuilles et videos imitant une camera.
 
-Permet de developper et de tester tout le pipeline sans camera :
-  * une feuille blanche avec une calculatrice dessinee au feutre ;
-  * une deformation perspective (la camera n'est jamais parfaitement au-dessus) ;
-  * un fond de bureau, une ombre portee, un gradient d'eclairage, du bruit,
-    un leger flou ;
-  * un doigt simule qui se deplace de touche en touche.
+Tout le pipeline se developpe et se teste sans camera grace a ca. Les defauts
+ajoutes (perspective, ombre portee, gradient d'eclairage, bruit, flou) ne sont
+pas decoratifs : sans eux le pipeline passerait des tests qu'une vraie camera
+lui ferait echouer.
 """
 from __future__ import annotations
 
@@ -21,7 +19,7 @@ from .boxes import Box
 from .sheet import order_corners
 from .strokes import render_glyph
 
-# Disposition par defaut : 4x4, les 16 classes exactement une fois.
+# 4x4 : les 16 classes exactement une fois, donc tout est teste
 DEFAULT_LAYOUT: List[List[str]] = [
     ["7", "8", "9", "/"],
     ["4", "5", "6", "x"],
@@ -50,10 +48,9 @@ class Scene:
         return None
 
 
-# --------------------------------------------------------------- dessin
 def _hand_line(img: np.ndarray, p0, p1, rng, color=(40, 40, 45),
                thickness: int = 3, wobble: float = 2.2) -> None:
-    """Un trait "a main levee" : legerement ondule, epaisseur variable."""
+    """Trait a main levee : ondule, epaisseur variable."""
     p0 = np.array(p0, dtype=np.float32)
     p1 = np.array(p1, dtype=np.float32)
     n = max(4, int(np.linalg.norm(p1 - p0) / 22))
@@ -74,7 +71,7 @@ def _hand_line(img: np.ndarray, p0, p1, rng, color=(40, 40, 45),
 
 def draw_hand_rect(img: np.ndarray, x: int, y: int, w: int, h: int, rng,
                    color=(40, 40, 45), thickness: int = 3) -> None:
-    """Un rectangle trace a la main (coins imparfaits)."""
+    """Coins volontairement imparfaits."""
     j = lambda: rng.normal(0, 2.5)
     tl = (x + j(), y + j())
     tr = (x + w + j(), y + j())
@@ -86,7 +83,6 @@ def draw_hand_rect(img: np.ndarray, x: int, y: int, w: int, h: int, rng,
 
 def draw_symbol(img: np.ndarray, symbol: str, cx: float, cy: float,
                 size: int, rng, color=(35, 35, 40)) -> None:
-    """Compose un glyphe manuscrit (encre sombre) sur la feuille."""
     mask = render_glyph(symbol, size=max(16, int(size)), rng=rng,
                         thickness=float(rng.uniform(0.07, 0.11)),
                         jitter=float(rng.uniform(0.015, 0.03)))
@@ -108,7 +104,7 @@ def make_sheet(layout: Sequence[Sequence[str]] = None,
                rng: Optional[np.random.Generator] = None,
                title: bool = True
                ) -> Tuple[np.ndarray, List[Box], List[str]]:
-    """Dessine la feuille a plat : cases + symboles. Renvoie la verite terrain."""
+    """Feuille vue a plat. Renvoie aussi la verite terrain."""
     if rng is None:
         rng = np.random.default_rng()
     layout = [list(r) for r in (layout or DEFAULT_LAYOUT)]
@@ -116,7 +112,6 @@ def make_sheet(layout: Sequence[Sequence[str]] = None,
     cols = max(len(r) for r in layout)
 
     paper = np.full((height, width, 3), 247, dtype=np.uint8)
-    # grain du papier
     grain = rng.normal(0, 3.0, (height, width, 1))
     paper = np.clip(paper.astype(np.float32) + grain, 0, 255).astype(np.uint8)
 
@@ -154,12 +149,11 @@ def make_sheet(layout: Sequence[Sequence[str]] = None,
     return paper, boxes, labels
 
 
-# ------------------------------------------------------- scene / camera
 def _desk_background(w: int, h: int, rng) -> np.ndarray:
     base = np.array([int(rng.integers(70, 130)), int(rng.integers(75, 135)),
                      int(rng.integers(80, 145))], dtype=np.float32)
     bg = np.ones((h, w, 3), dtype=np.float32) * base
-    # quelques veines de bois / texture
+    # veines de bois : un fond uni rendrait la detection trop facile
     for _ in range(int(rng.integers(6, 16))):
         y = int(rng.integers(0, h))
         cv2.line(bg, (0, y), (w, y + int(rng.integers(-20, 20))),
@@ -179,7 +173,7 @@ def random_corners(frame_w: int, frame_h: int, rng,
     base = np.array([[mx, my], [mx + w, my], [mx + w, my + h], [mx, my + h]],
                     dtype=np.float32)
     jitter = rng.normal(0, 0.035 * min(frame_w, frame_h) * strength, (4, 2))
-    # inclinaison globale : on rapproche/eloigne un bord
+    # rapproche un bord : la feuille est vue de biais, pas seulement tournee
     tilt = rng.normal(0, 0.05 * strength)
     base[0, 0] += w * abs(tilt) * (1 if tilt > 0 else 0)
     base[3, 0] += w * abs(tilt) * (1 if tilt > 0 else 0)
@@ -197,7 +191,7 @@ def compose_scene(sheet: np.ndarray, boxes: List[Box], labels: List[str],
                   corners: Optional[np.ndarray] = None,
                   shadow: bool = True, noise: float = 4.0,
                   blur: float = 0.8, layout=None) -> Scene:
-    """Place la feuille dans une scene de camera (perspective + defauts)."""
+    """Place la feuille dans une scene de camera, avec ses defauts."""
     if rng is None:
         rng = np.random.default_rng()
     h, w = sheet.shape[:2]
@@ -214,7 +208,7 @@ def compose_scene(sheet: np.ndarray, boxes: List[Box], labels: List[str],
 
     frame = bg.copy()
     if shadow:
-        # ombre portee : masque decale, floute, assombrissant le fond
+        # ombre portee : le masque decale et floute assombrit le fond
         off = (int(rng.integers(6, 22)), int(rng.integers(6, 22)))
         M = np.float32([[1, 0, off[0]], [0, 1, off[1]]])
         sh = cv2.warpAffine(mask, M, (frame_w, frame_h))
@@ -226,7 +220,7 @@ def compose_scene(sheet: np.ndarray, boxes: List[Box], labels: List[str],
     frame = (frame.astype(np.float32) * (1 - m3)
              + warped.astype(np.float32) * m3)
 
-    # eclairage non uniforme (lampe sur un cote) + vignettage
+    # lampe sur un cote, plus le vignettage de l'objectif
     gx, gy = np.meshgrid(np.linspace(-1, 1, frame_w), np.linspace(-1, 1, frame_h))
     light = 1.0 + rng.uniform(-0.30, 0.30) * gx + rng.uniform(-0.30, 0.30) * gy
     radius = np.sqrt(gx ** 2 + gy ** 2)
@@ -255,14 +249,13 @@ def make_scene(seed: int = 0, frame_w: int = 1280, frame_h: int = 720,
                          layout=[list(r) for r in layout], **kw)
 
 
-# ------------------------------------------------------------- le doigt
 def draw_finger(frame: np.ndarray, tip_xy: Tuple[float, float],
                 angle_deg: float = 115.0, scale: float = 1.0,
                 rng: Optional[np.random.Generator] = None) -> np.ndarray:
-    """Dessine une main stylisee dont le bout de l'index est en `tip_xy`.
+    """Main stylisee dont le bout de l'index est en `tip_xy`.
 
-    Suffisant pour fabriquer des videos de test : le suivi du vrai doigt
-    (MediaPipe) n'est evidemment pas teste par cette image de synthese.
+    MediaPipe ne reconnait pas cette main dessinee : verifie, pas suppose. Le
+    suivi reel n'est donc pas teste par ces videos.
     """
     out = frame.copy()
     h, w = out.shape[:2]
@@ -286,7 +279,6 @@ def draw_finger(frame: np.ndarray, tip_xy: Tuple[float, float],
                cv2.LINE_AA)
     cv2.circle(out, tuple(tip.astype(int)), int(15 * scale), skin_dark, 2,
                cv2.LINE_AA)
-    # ongle
     cv2.circle(out, tuple((tip + direction * 4).astype(int)),
                int(7 * scale), (195, 205, 225), -1, cv2.LINE_AA)
     return out
@@ -296,10 +288,10 @@ def finger_path(scene: Scene, sequence: Sequence[str],
                 fps: int = 20, dwell_s: float = 0.8,
                 travel_s: float = 0.5,
                 rest_s: float = 0.35) -> List[Tuple[float, float]]:
-    """Trajectoire du bout du doigt (coordonnees feuille) pour une sequence.
+    """Trajectoire du bout du doigt, en coordonnees feuille.
 
-    Entre deux touches le doigt passe par un point de repos hors des cases,
-    ce qui garantit qu'il QUITTE la touche avant l'appui suivant.
+    Passage oblige par un point de repos hors des cases entre deux touches,
+    sinon le doigt ne quitte jamais la touche et le re-armement bloque.
     """
     pts: List[Tuple[float, float]] = []
     h, w = scene.sheet.shape[:2]
@@ -312,7 +304,6 @@ def finger_path(scene: Scene, sequence: Sequence[str],
         n_travel = max(1, int(travel_s * fps))
         for i in range(1, n_travel + 1):
             t = i / n_travel
-            # interpolation douce (ease-in-out)
             t = t * t * (3 - 2 * t)
             pts.append((current[0] + (target[0] - current[0]) * t,
                         current[1] + (target[1] - current[1]) * t))
@@ -332,11 +323,11 @@ def render_video(path: str, scene: Scene, sequence: Sequence[str],
                  fps: int = 20, dwell_s: float = 0.8,
                  jitter_px: float = 1.5, lead_in_s: float = 1.2,
                  seed: int = 0) -> Tuple[str, List]:
-    """Ecrit une video MP4/AVI : la feuille fixe, un doigt qui appuie.
+    """Ecrit une video : la feuille fixe, un doigt qui appuie.
 
-    `lead_in_s` secondes sans aucune main au debut : c'est pendant ce temps
-    que l'application verrouille la grille (elle refuse de le faire si une
-    main cache la feuille). La liste renvoyee contient None pour ces images.
+    `lead_in_s` secondes sans main au debut, le temps que l'application
+    verrouille la grille : elle refuse de le faire si une main cache la
+    feuille. La liste renvoyee contient None pour ces images.
     """
     rng = np.random.default_rng(seed)
     n_lead = max(0, int(lead_in_s * fps))
@@ -367,15 +358,14 @@ def render_video(path: str, scene: Scene, sequence: Sequence[str],
                   "fps": fps, "lead_frames": n_lead}
 
 
-# ------------------------------------------- feuilles a partir d'imagettes
 def draw_symbol_bitmap(img: np.ndarray, bitmap: np.ndarray,
                        cx: float, cy: float, size: int,
                        color=(35, 35, 40)) -> None:
-    """Compose une imagette (encre blanche sur fond noir) comme de l'encre.
+    """Compose une imagette, encre blanche sur fond noir, comme de l'encre.
 
-    Sert a fabriquer des feuilles de test avec de VRAIES ecritures (MNIST,
-    HASYv2) au lieu des traces generes : l'evaluation est alors independante
-    du generateur de glyphes.
+    Sert a tester avec de vraies ecritures plutot qu'avec nos propres traces :
+    sinon le generateur de test et le generateur d'entrainement sont le meme,
+    et l'evaluation se note elle-meme.
     """
     bm = bitmap
     if bm.ndim == 3:

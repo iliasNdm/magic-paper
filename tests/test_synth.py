@@ -1,4 +1,4 @@
-"""Tests du generateur de scenes synthetiques (il remplace la camera)."""
+"""Tests du generateur de scenes synthetiques, qui remplace la camera."""
 import os
 
 import numpy as np
@@ -69,7 +69,7 @@ def test_finger_path_passe_par_les_touches():
 
 
 def test_finger_path_quitte_la_touche_entre_deux_appuis():
-    """Indispensable : sans cela le second appui ne pourrait pas se declencher."""
+    """Sans ce passage par un point de repos, le second appui ne part pas."""
     sc = make_scene(seed=3)
     chemin = finger_path(sc, ["1", "1"], fps=20, dwell_s=0.5)
     centre = np.array(sc.key_center("1"))

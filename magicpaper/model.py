@@ -1,14 +1,6 @@
 """Petit CNN pour classer 16 symboles manuscrits (28x28, niveaux de gris).
 
-Architecture (volontairement petite, pensee pour un CPU) :
-    [Conv3x3 32 - BN - ReLU] x2 - MaxPool - Dropout
-    [Conv3x3 64 - BN - ReLU] x2 - MaxPool - Dropout
-    GlobalAvgPool-ish via aplatissement 7x7x64 -> FC 128 -> Dropout -> FC 16
-
-Pourquoi ca marche : les convolutions partagent leurs poids, donc le reseau
-apprend des detecteurs de traits (bords, coins, boucles) valables partout dans
-l'image ; le max-pooling donne une petite invariance aux translations ; la
-BatchNorm stabilise l'apprentissage ; le dropout limite le sur-apprentissage.
+Volontairement petit : tout doit tourner sur un CPU.
 """
 from __future__ import annotations
 

@@ -1,11 +1,8 @@
 """Detection des cases dessinees et extraction du symbole contenu.
 
-Theorie :
-  * seuillage adaptatif -> robuste aux ombres et a l'eclairage non uniforme,
-    car le seuil est calcule localement (moyenne gaussienne du voisinage) ;
-  * findContours avec hierarchie -> une case dessinee est un contour externe
-    qui possede des enfants (le symbole a l'interieur) ;
-  * on filtre par aire, par rapport d'aspect et par "rectangularite".
+Le seuil est calcule localement, sinon une ombre sur la feuille casse les
+contours. La hierarchie des contours sert a reconnaitre une case : c'est un
+contour qui en contient un autre, le symbole.
 """
 from __future__ import annotations
 
@@ -44,7 +41,7 @@ class Box:
 
 
 def binarize(gray: np.ndarray, block: int = 35, c: int = 10) -> np.ndarray:
-    """Seuillage adaptatif : encre -> 255, papier -> 0."""
+    """Encre -> 255, papier -> 0 (attention au sens)."""
     if gray.ndim == 3:
         gray = cv2.cvtColor(gray, cv2.COLOR_BGR2GRAY)
     gray = cv2.GaussianBlur(gray, (5, 5), 0)
@@ -67,12 +64,12 @@ def _iou(a: Box, b: Box) -> float:
 def find_boxes(warped: np.ndarray,
                min_area_ratio: float = BOX_MIN_AREA_RATIO,
                max_area_ratio: float = BOX_MAX_AREA_RATIO) -> List[Box]:
-    """Trouve les cases dessinees sur la feuille redressee."""
+    """Attend la feuille deja redressee, pas l'image camera."""
     gray = warped if warped.ndim == 2 else cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape[:2]
     sheet_area = float(h * w)
     binary = binarize(gray)
-    # on ferme les petits trous du trait pour que le cadre soit continu
+    # ferme les trous du trait, sinon le cadre n'est pas un contour continu
     closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
 
     contours, hierarchy = cv2.findContours(closed, cv2.RETR_TREE,
@@ -101,13 +98,13 @@ def find_boxes(warped: np.ndarray,
             continue
         if extent < 0.55:
             continue
-        # elle doit contenir quelque chose (un enfant dans la hierarchie)
+        # une case vide ne nous interesse pas : il lui faut un enfant
         has_child = hierarchy[i][2] != -1
         if not has_child:
             continue
         boxes.append(Box(x, y, bw, bh))
 
-    # suppression des doublons (contour interieur + exterieur du meme trait)
+    # le trait a deux contours, interieur et exterieur : on n'en garde qu'un
     boxes.sort(key=lambda b: b.area, reverse=True)
     kept: List[Box] = []
     for b in boxes:
@@ -132,8 +129,8 @@ def _covers(outer: Box, inner: Box, ratio: float = 0.85) -> bool:
 
 
 def _drop_merged(boxes: List[Box]) -> List[Box]:
-    """Retire les cases "fusionnees" : deux touches dont les traits se touchent
-    produisent un grand rectangle qui en contient deux plus petits."""
+    """Deux touches dont les traits se touchent donnent un grand rectangle qui
+    en contient deux petits : on jette le grand."""
     out: List[Box] = []
     for b in boxes:
         contained = [o for o in boxes
@@ -146,11 +143,8 @@ def _drop_merged(boxes: List[Box]) -> List[Box]:
 
 def _filter_by_median_size(boxes: List[Box],
                            low: float = 0.40, high: float = 1.85) -> List[Box]:
-    """Les touches d'une calculatrice dessinee ont des tailles comparables.
-
-    On rejette donc ce qui est bien plus petit (trou d'un '0', poussiere) ou
-    bien plus grand (deux cases fusionnees, cadre general) que la mediane.
-    """
+    """Les touches ont des tailles comparables : on rejette ce qui s'eloigne
+    trop de la mediane (trou d'un '0', poussiere, cases fusionnees)."""
     if len(boxes) < 5:
         return boxes
     areas = np.array([b.area for b in boxes], dtype=np.float64)
@@ -162,7 +156,7 @@ def _filter_by_median_size(boxes: List[Box],
 
 
 def sort_boxes_grid(boxes: List[Box], row_tol: float = 0.6) -> List[Box]:
-    """Trie les cases en lignes puis colonnes (lecture naturelle)."""
+    """Trie en lignes puis en colonnes, dans l'ordre de lecture."""
     if not boxes:
         return []
     median_h = float(np.median([b.h for b in boxes]))
@@ -188,10 +182,8 @@ def extract_symbol(warped: np.ndarray, box: Box,
                    inset: float = BOX_INSET) -> Optional[np.ndarray]:
     """Decoupe l'interieur d'une case et renvoie une image `size`x`size`.
 
-    IMPORTANT : on garde les proportions. Le symbole est mis a l'echelle pour
-    tenir dans un carre de `inner` pixels puis centre sur son centre de masse,
-    exactement comme les chiffres MNIST. Un '1' reste donc fin, un '0' reste
-    rond : on ne deforme jamais.
+    Les proportions sont conservees : un '1' reste fin, un '0' reste rond. Si
+    on etirait le symbole pour remplir le carre, les classes se confondraient.
     """
     gray = warped if warped.ndim == 2 else cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
     H, W = gray.shape[:2]
@@ -211,7 +203,7 @@ def extract_symbol(warped: np.ndarray, box: Box,
 
 def normalize_symbol(binary: np.ndarray, size: int = IMG_SIZE,
                      inner: int = INNER_SIZE) -> Optional[np.ndarray]:
-    """Recadre l'encre, met a l'echelle a proportions constantes, centre."""
+    """Recadre l'encre, redimensionne sans deformer, puis centre."""
     ys, xs = np.nonzero(binary)
     if len(xs) < 8:
         return None
@@ -229,7 +221,7 @@ def normalize_symbol(binary: np.ndarray, size: int = IMG_SIZE,
     oy = (size - nh) // 2
     canvas[oy:oy + nh, ox:ox + nw] = glyph
 
-    # recentrage sur le centre de masse (comme le pretraitement MNIST)
+    # centre de masse et non centre de la boite : c'est ce que fait MNIST
     m = cv2.moments(canvas, binaryImage=False)
     if m["m00"] > 1e-3:
         cx = m["m10"] / m["m00"]

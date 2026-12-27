@@ -1,13 +1,8 @@
 """Suivi, vote et verrouillage de la disposition du clavier dessine.
 
-Idee : tant que la feuille bouge ou qu'une main cache des cases, la detection
-est instable. On attend donc plusieurs images consecutives ou :
-  * le nombre de cases est constant,
-  * les centres bougent de moins de LOCK_TOLERANCE pixels,
-  * aucune main n'est visible.
-Pendant cette phase on accumule les votes du classifieur pour chaque case :
-le symbole retenu est celui qui a la plus grande somme de confiances. Cela
-corrige les erreurs ponctuelles d'une seule image.
+Une seule image ne suffit pas : on attend plusieurs images stables d'affilee,
+main absente, et on cumule les votes du classifieur. Une erreur isolee est
+ainsi noyee par les autres images.
 """
 from __future__ import annotations
 
@@ -22,7 +17,6 @@ from .config import CLASSES, CONF_LOW, LOCK_FRAMES, LOCK_TOLERANCE
 
 @dataclass
 class Key:
-    """Une touche : sa case, son symbole reconnu, sa confiance."""
     box: Box
     symbol: str = "?"
     confidence: float = 0.0
@@ -39,13 +33,10 @@ class Key:
         return (not self.corrected) and self.confidence < CONF_LOW
 
     def add_vote(self, symbol: str, confidence: float) -> None:
-        """Ajoute le vote d'une image.
+        """Le gagnant est celui dont la somme des confiances est la plus grande.
 
-        Le symbole retenu est celui dont la SOMME des confiances est la plus
-        grande (un symbole vu souvent l'emporte sur une erreur isolee).
-        La confiance affichee combine deux choses :
-            confiance moyenne du gagnant  x  taux d'accord entre les images.
-        Elle reste donc basse si le modele hesite, meme apres plusieurs votes.
+        Confiance affichee = confiance moyenne du gagnant x taux d'accord entre
+        les images. Un simple best/total vaudrait toujours 1 au premier vote.
         """
         if self.corrected:
             return
@@ -60,7 +51,7 @@ class Key:
         self.confidence = float(moyenne * accord)
 
     def force(self, symbol: str) -> None:
-        """Correction manuelle de l'utilisateur : elle gagne toujours."""
+        """Une correction de l'utilisateur gagne sur tous les votes suivants."""
         self.symbol = symbol
         self.confidence = 1.0
         self.corrected = True
@@ -94,10 +85,9 @@ class LayoutTracker:
         self.stable_count = 0
         self._prev_boxes: List[Box] = []
 
-    # ------------------------------------------------------------ etat
     @property
     def progress(self) -> float:
-        """Avancement du verrouillage, entre 0 et 1."""
+        """Entre 0 et 1."""
         if self.locked:
             return 1.0
         return min(1.0, self.stable_count / float(self.lock_frames))
@@ -115,15 +105,14 @@ class LayoutTracker:
         self.keys = []
         self._prev_boxes = []
 
-    # ----------------------------------------------------------- update
     def update(self, boxes: Sequence[Box],
                predictions: Optional[Sequence[Tuple[str, float]]] = None,
                hand_visible: bool = False) -> bool:
-        """Une image de plus. Renvoie True si la disposition vient de se verrouiller."""
+        """Renvoie True seulement a l'image ou le verrouillage se produit."""
         if self.locked:
             return False
         if hand_visible or not boxes:
-            # une main cache la feuille : on ne compte pas cette image
+            # une main cache des cases : cette image ne compte pas
             self.stable_count = max(0, self.stable_count - 1)
             self._prev_boxes = list(boxes)
             return False
@@ -138,7 +127,6 @@ class LayoutTracker:
         if len(self.keys) != len(boxes):
             self.keys = [Key(box=b) for b in boxes]
 
-        # on met a jour les cases (position moyenne) et on vote
         for key, box in zip(self.keys, boxes):
             key.box = box
         if predictions:
@@ -150,9 +138,8 @@ class LayoutTracker:
             return True
         return False
 
-    # ------------------------------------------------------------ usage
     def key_at(self, x: float, y: float, margin: float = 0.0) -> Optional[Key]:
-        """Touche contenant le point (coordonnees feuille), ou None."""
+        """Le point est en coordonnees feuille, pas en coordonnees camera."""
         for key in self.keys:
             if key.box.contains(x, y, margin):
                 return key
@@ -165,14 +152,13 @@ class LayoutTracker:
         return -1
 
     def correct(self, index: int, symbol: str) -> bool:
-        """Corrige manuellement le symbole d'une touche."""
         if not (0 <= index < len(self.keys)) or symbol not in CLASSES:
             return False
         self.keys[index].force(symbol)
         return True
 
     def cycle_symbol(self, index: int, step: int = 1) -> Optional[str]:
-        """Passe au symbole suivant/precedent (correction au clavier)."""
+        """Symbole suivant ou precedent, pour corriger au clavier."""
         if not (0 <= index < len(self.keys)):
             return None
         key = self.keys[index]

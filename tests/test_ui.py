@@ -1,4 +1,4 @@
-"""Tests de la surcouche graphique (elle ne doit jamais faire planter l'app)."""
+"""Tests de la surcouche graphique : elle ne doit jamais faire planter l'app."""
 import numpy as np
 
 from magicpaper import ui

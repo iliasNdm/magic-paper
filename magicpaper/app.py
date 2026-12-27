@@ -45,7 +45,7 @@ HELP_LINES = [
     "clic droit : symbole suivant",
 ]
 
-# touches clavier -> symbole de classe
+# touche du clavier -> symbole, pour corriger une case au clavier
 KEY_TO_SYMBOL = {ord(str(d)): str(d) for d in range(10)}
 KEY_TO_SYMBOL.update({ord("+"): "+", ord("-"): "-", ord("*"): "x",
                       ord("x"): "x", ord("/"): "/", ord("="): "=",
@@ -53,7 +53,7 @@ KEY_TO_SYMBOL.update({ord("+"): "+", ord("-"): "-", ord("*"): "x",
 
 
 class AppWindow:
-    """Fenetre, souris, clavier. Le calcul est fait par MagicPaperEngine."""
+    """Fenetre, souris, clavier. Tout le calcul est dans MagicPaperEngine."""
 
     def __init__(self, engine: MagicPaperEngine, mouse_mode: bool = False,
                  show_hand: bool = True, piano: Optional[PianoMode] = None):
@@ -74,7 +74,6 @@ class AppWindow:
         self.message = ""
         self.message_until = 0.0
 
-    # ----------------------------------------------------------- utilitaires
     def notify(self, text: str, seconds: float = 2.5) -> None:
         self.message = text
         self.message_until = time.time() + seconds
@@ -93,7 +92,6 @@ class AppWindow:
         p = transform_points(self.engine.H, np.array([[x, y]], np.float32))[0]
         return (float(p[0]), float(p[1]))
 
-    # --------------------------------------------------------------- souris
     def on_mouse(self, event: int, x: int, y: int, flags: int, _p) -> None:
         if self.manual_mode and event == cv2.EVENT_LBUTTONDOWN \
                 and x < self.frame_w:
@@ -136,7 +134,6 @@ class AppWindow:
                 self.notify(f"touche {index + 1} ({pretty(sym)}) : "
                             f"tapez le bon symbole")
 
-    # -------------------------------------------------------------- clavier
     def on_key(self, key: int) -> None:
         if key in (ord("q"), 27):
             self.quit = True
@@ -179,7 +176,6 @@ class AppWindow:
         self._pending_screenshot = path
         return f"capture : {os.path.basename(path)}"
 
-    # ---------------------------------------------------------------- rendu
     def render(self, frame: np.ndarray, state, pointer: PointerState,
                fps: float, extra: Optional[List[str]] = None) -> np.ndarray:
         view = frame.copy()

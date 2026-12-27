@@ -1,8 +1,7 @@
 """Coeur de Magic Paper, sans interface graphique.
 
-Separer le moteur de l'affichage permet de tester TOUT le pipeline
-(redressement, cases, reconnaissance, verrouillage, appui, calcul) sans
-camera et sans fenetre : c'est ce que font les tests automatiques.
+Aucun appel a l'affichage ici : c'est ce qui permet de tester tout le pipeline
+sans camera ni fenetre.
 """
 from __future__ import annotations
 
@@ -27,7 +26,6 @@ from .sound import SoundPlayer
 
 @dataclass
 class FrameState:
-    """Tout ce que l'image courante a produit (pour l'affichage et les tests)."""
     ok: bool = False
     corners: Optional[np.ndarray] = None
     warped: Optional[np.ndarray] = None
@@ -47,8 +45,6 @@ class FrameState:
 
 
 class MagicPaperEngine:
-    """Enchaine les etapes du pipeline sur chaque image."""
-
     def __init__(self,
                  classifier: Optional[Classifier] = None,
                  model_path: str = MODEL_PATH,
@@ -73,12 +69,11 @@ class MagicPaperEngine:
         self.H: Optional[np.ndarray] = None
         self.frame_index = 0
         self.press_log: List[PressEvent] = []
-        self.on_press = None          # callback optionnel (evaluation, piano)
+        self.on_press = None          # utilise par l'evaluation et le mode piano
         self.play_default_sound = True
 
-    # --------------------------------------------------------------- outils
     def set_manual_corners(self, corners: Optional[np.ndarray]) -> None:
-        """Repli : 4 coins cliques par l'utilisateur."""
+        """Repli quand la detection echoue : 4 coins cliques."""
         self.manual_corners = (None if corners is None
                                else np.asarray(corners, dtype=np.float32))
         self.corners = None
@@ -94,19 +89,14 @@ class MagicPaperEngine:
         self.expression.clear()
         self.press_log.clear()
 
-    # ------------------------------------------------------------ geometrie
     def _update_homography(self, frame: np.ndarray,
                            hand_visible: bool = False) -> bool:
         """Met a jour l'homographie feuille -> image.
 
-        Point important, decouvert par le test de bout en bout : quand la main
-        passe au-dessus de la feuille, elle coupe un bord ou un coin, et la
-        detection renvoie un quadrilatere FAUX. Toute la grille se decale
-        alors et le doigt appuie sur la mauvaise touche.
-
-        On fige donc la geometrie des qu'une main est visible : la feuille ne
-        bouge pas pendant qu'on s'en sert. Elle est re-mesuree uniquement
-        quand le champ est degage.
+        Piege trouve par le test de bout en bout : une main au-dessus de la
+        feuille en coupe un coin, la detection renvoie un quadrilatere faux et
+        toute la grille se decale d'une ligne. D'ou le gel de la geometrie des
+        qu'une main est visible.
         """
         if self.manual_corners is not None:
             self.corners = self.manual_corners
@@ -120,17 +110,16 @@ class MagicPaperEngine:
             found = detect_sheet(frame)
             if found is not None:
                 if self.corners is not None:
-                    # lissage : evite que la grille "saute" d'une image a l'autre
+                    # lisse, sinon la grille saute d'une image a l'autre
                     self.corners = 0.6 * self.corners + 0.4 * found
                 else:
                     self.corners = found
                 self.H = homography_from_corners(self.corners, self.warp_size)
         return self.H is not None
 
-    # ---------------------------------------------------------------- frame
     def process(self, frame: np.ndarray, now: float,
                 pointer: Optional[PointerState] = None) -> FrameState:
-        """Traite une image. `now` est en secondes (horloge de la source)."""
+        """`now` est en secondes, pris sur l'horloge de la source."""
         self.frame_index += 1
         state = FrameState()
         pointer = pointer or PointerState(found=False)
@@ -150,14 +139,12 @@ class MagicPaperEngine:
         warped = warp_sheet(frame, self.H, self.warp_size)
         state.warped = warped
 
-        # --- point du doigt dans le repere de la feuille
         sheet_pt: Optional[Tuple[float, float]] = None
         if pointer.found and pointer.point is not None:
             p = transform_points(self.H, np.array([pointer.point]))[0]
             sheet_pt = (float(p[0]), float(p[1]))
         state.pointer_sheet = sheet_pt
 
-        # --- phase 1 : trouver et reconnaitre les touches, puis verrouiller
         if not self.tracker.locked:
             boxes = sort_boxes_grid(find_boxes(warped))
             preds = None
@@ -170,14 +157,13 @@ class MagicPaperEngine:
         state.lock_progress = self.tracker.progress
         state.lock_status = self.tracker.status()
 
-        # --- phase 2 : appui par maintien
         if self.tracker.locked and sheet_pt is not None:
             index = self.tracker.index_at(*sheet_pt)
             symbol = (self.tracker.keys[index].symbol if index >= 0 else "")
             event = self.press.update(index, sheet_pt, now, symbol)
             state.active_index = index
             state.dwell_progress = self.press.progress
-            # un symbole non reconnu ('?') ne declenche aucune action
+            # une touche non reconnue vaut '?' : elle ne declenche rien
             if event is not None and event.symbol in CLASSES:
                 self._apply(event)
                 state.event = event
@@ -204,7 +190,6 @@ class MagicPaperEngine:
             except Exception:
                 pass
 
-    # ------------------------------------------------------------ correction
     def correct_key_at(self, sheet_x: float, sheet_y: float,
                        symbol: Optional[str] = None, step: int = 1
                        ) -> Optional[Tuple[int, str]]:

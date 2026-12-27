@@ -14,8 +14,6 @@ from .model import SmallCNN, load_model
 
 
 class Classifier:
-    """Enveloppe autour du CNN : prend des imagettes 28x28, rend des symboles."""
-
     def __init__(self, model_path: str = MODEL_PATH, device: str = "cpu",
                  threads: int = 1):
         self.device = device
@@ -25,7 +23,7 @@ class Classifier:
         if os.path.exists(model_path):
             self.model, self.meta = load_model(model_path, device)
             self.trained = True
-        else:                      # repli : modele non entraine (tests unitaires)
+        else:                      # pas de modele : poids au hasard, pour les tests
             self.model = SmallCNN().to(device)
             self.model.eval()
             self.meta = {}
@@ -39,7 +37,7 @@ class Classifier:
     @torch.no_grad()
     def predict_batch(self, images: Sequence[np.ndarray]
                       ) -> List[Tuple[str, float]]:
-        """Liste d'imagettes 28x28 uint8 -> [(symbole, confiance), ...]."""
+        """Attend des imagettes 28x28 uint8."""
         if not images:
             return []
         arr = np.stack([np.asarray(im, dtype=np.uint8) for im in images])
@@ -61,7 +59,6 @@ class Classifier:
 
     def classify_boxes(self, warped: np.ndarray, boxes: Sequence[Box]
                        ) -> List[Tuple[str, float]]:
-        """Decoupe puis classe chaque case de la feuille redressee."""
         crops = []
         valid = []
         for i, box in enumerate(boxes):

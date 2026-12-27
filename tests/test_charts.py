@@ -1,4 +1,4 @@
-"""Tests des graphiques (ils doivent se generer sans fenetre)."""
+"""Tests des graphiques : ils doivent se generer sans fenetre."""
 import os
 
 import numpy as np
@@ -58,8 +58,8 @@ def test_matrice_vide_ne_plante_pas(tmp_out):
 def test_entrainement_dessai_nicrase_pas_les_rapports(tmp_out):
     """Un entrainement vers un autre modele ecrit ses graphiques a part.
 
-    Garde-fou : un petit entrainement de verification avait ecrase les
-    courbes et la matrice de confusion de l'entrainement de reference.
+    Garde-fou : un entrainement de verification a 2 epoques avait ecrase les
+    courbes et la matrice de confusion de reference.
     """
     import inspect
 
@@ -69,7 +69,6 @@ def test_entrainement_dessai_nicrase_pas_les_rapports(tmp_out):
     source = inspect.getsource(train_mod.train)
     assert "report_dir" in source
     assert "REPORTS_DIR" in source
-    # la signature doit exposer report_dir
     params = inspect.signature(train_mod.train).parameters
     assert "report_dir" in params and params["report_dir"].default is None
     assert "out_path" in params and params["out_path"].default == MODEL_PATH

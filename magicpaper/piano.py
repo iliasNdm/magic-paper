@@ -1,8 +1,7 @@
 """Mode piano : les memes touches dessinees deviennent des notes.
 
-C'est un bonus : la chaine vision (redressement, cases, suivi du doigt,
-appui par maintien) est exactement la meme ; seule l'action change.
-Les touches sont associees aux notes dans l'ordre de lecture de la grille.
+Toute la chaine vision est inchangee, seule l'action du moteur differe. C'est
+ce qui rend ce bonus court.
 """
 from __future__ import annotations
 
@@ -11,7 +10,7 @@ from typing import List, Optional, Sequence
 from .press import PressEvent
 from .sound import NOTE_SEMITONES, SoundPlayer, note_frequency
 
-# ordre de lecture de la grille -> gamme montante (do majeur sur 2 octaves)
+# ordre de lecture de la grille -> gamme montante, do majeur sur 2 octaves
 SCALE: List[str] = ["do", "re", "mi", "fa", "sol", "la", "si", "do2",
                     "re2", "mi2", "fa2", "sol2", "la2", "si2", "do3", "re3"]
 
@@ -43,7 +42,7 @@ class PianoMode:
         return note_frequency(note) if note else 0.0
 
     def on_press(self, event: PressEvent) -> str:
-        """Callback branche sur le moteur : joue la note de la touche."""
+        """A brancher sur engine.on_press."""
         note = self.note_for(event.key_index)
         if not note:
             return ""

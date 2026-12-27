@@ -21,7 +21,6 @@ from magicpaper.sheet import (detect_sheet, homography_from_corners,
 from conftest import needs_model                               # noqa: E402
 
 
-# ------------------------------------------------- capture de l'ecriture
 def test_disposition_a_plat_couvre_les_16_classes():
     assert sorted(ch.flat_layout()) == sorted(CLASSES)
 
@@ -76,7 +75,6 @@ def test_donnees_capturees_utilisables_pour_reentrainer(tmp_out, scene):
     assert b.sources["5"].get("perso") == 2
 
 
-# -------------------------------------------------- evaluation en direct
 def evaluateur(trials=5):
     e = LiveEvaluator(["1", "2", "3", "+"], trials=trials, timeout=5.0, seed=1)
     e.next_trial(0.0)
@@ -150,7 +148,7 @@ def test_sauvegarde_json_et_graphique(tmp_out):
 
 
 def test_graphique_avec_delais_identiques(tmp_out):
-    """Cas limite : tous les delais egaux (histogramme degenere)."""
+    """Tous les delais egaux : l'histogramme n'a plus d'etendue."""
     r = EvalResult(mode="test")
     r.trials = [Trial(i, "1", "1", True, 1.2) for i in range(5)]
     chemins = save(r, os.path.join(tmp_out, "eval2"))
@@ -174,7 +172,6 @@ def test_simulation_courte():
     assert all(0.5 < t.delay < 5.0 for t in res.trials)
 
 
-# ------------------------------------------------- outils reproductibles
 def test_les_outils_sont_importables():
     """Chaque outil doit s'importer sans effet de bord (pas de camera ouverte)."""
     import importlib

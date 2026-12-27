@@ -1,13 +1,10 @@
 """Suivi du bout de l'index avec MediaPipe Tasks (HandLandmarker).
 
-MediaPipe rend 21 points par main. Le point 8 est l'extremite de l'index
-(INDEX_FINGER_TIP). On le transporte ensuite dans le repere de la feuille
-redressee par la meme homographie que l'image : un point image p devient
-p' = H p (en coordonnees homogenes).
+MediaPipe rend 21 points par main ; le 8 est le bout de l'index.
 
-Le modele `hand_landmarker.task` est telecharge au premier lancement.
-Si MediaPipe ou le modele est indisponible, l'application bascule
-automatiquement en mode souris : rien ne plante.
+Le modele est telecharge au premier lancement. S'il manque, ou si MediaPipe
+est absent, `available` reste False et l'application passe en mode souris au
+lieu de planter.
 """
 from __future__ import annotations
 
@@ -31,7 +28,6 @@ WRIST = 0
 
 @dataclass
 class HandResult:
-    """Resultat pour une image."""
     found: bool
     tip_px: Optional[Tuple[float, float]] = None     # pixels image camera
     landmarks_px: Optional[np.ndarray] = None        # (21, 2) pixels
@@ -40,7 +36,7 @@ class HandResult:
 
 
 def download_model(path: str = HAND_TASK_PATH, timeout: int = 120) -> bool:
-    """Telecharge hand_landmarker.task si absent."""
+    """Ne telecharge que si le fichier manque."""
     if os.path.exists(path) and os.path.getsize(path) > 1000:
         return True
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -62,7 +58,7 @@ def download_model(path: str = HAND_TASK_PATH, timeout: int = 120) -> bool:
 
 
 class HandTracker:
-    """Enveloppe MediaPipe. `available` dit si le suivi fonctionne vraiment."""
+    """`available` dit si le suivi fonctionne vraiment : a tester avant usage."""
 
     def __init__(self, model_path: str = HAND_TASK_PATH,
                  num_hands: int = 1, min_confidence: float = 0.4,
@@ -103,10 +99,9 @@ class HandTracker:
             self.reason = f"MediaPipe indisponible : {exc}"
             self.available = False
 
-    # --------------------------------------------------------------- usage
     def detect(self, frame_bgr: np.ndarray,
                timestamp_ms: Optional[int] = None) -> HandResult:
-        """Cherche une main dans l'image BGR."""
+        """L'image doit etre en BGR."""
         if not self.available or frame_bgr is None:
             return HandResult(found=False)
         import cv2
@@ -151,9 +146,8 @@ class HandTracker:
 
 
 class Smoother:
-    """Lissage exponentiel du point suivi : enleve le tremblement du doigt.
+    """Lissage exponentiel : p(t) = a*mesure + (1-a)*p(t-1).
 
-    p_lisse(t) = a * p(t) + (1-a) * p_lisse(t-1)
     `a` proche de 1 : reactif mais nerveux ; proche de 0 : doux mais en retard.
     """
 
@@ -176,7 +170,7 @@ class Smoother:
         dx = point[0] - self.value[0]
         dy = point[1] - self.value[1]
         if (dx * dx + dy * dy) ** 0.5 > self.reset_distance:
-            self.value = (float(point[0]), float(point[1]))   # saut : on suit
+            self.value = (float(point[0]), float(point[1]))   # saut trop grand : on recale
             return self.value
         a = self.alpha
         self.value = (a * point[0] + (1 - a) * self.value[0],

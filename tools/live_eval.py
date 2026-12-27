@@ -2,8 +2,8 @@
 
 L'outil tire une touche au hasard, l'affiche en grand, et attend que vous
 appuyiez. Il note :
-  * appui JUSTE  : la touche appuyee est celle demandee ;
-  * appui FAUX   : vous avez appuye ailleurs ;
+  * appui juste  : la touche appuyee est celle demandee ;
+  * appui faux   : vous avez appuye ailleurs ;
   * delai        : temps entre l'affichage de la consigne et l'appui ;
   * abandons     : consigne non realisee dans le temps imparti.
 
@@ -58,7 +58,6 @@ class EvalResult:
     started: str = ""
     mode: str = ""
 
-    # ----------------------------------------------------------- statistiques
     @property
     def done(self) -> List[Trial]:
         return [t for t in self.trials if not t.timeout]
@@ -146,7 +145,7 @@ def plot(result: EvalResult, path: str) -> str:
 
 
 class LiveEvaluator:
-    """Logique de l'evaluation, independante de l'affichage (donc testable)."""
+    """Separee de l'affichage pour rester testable sans fenetre."""
 
     def __init__(self, symbols: List[str], trials: int = 50,
                  timeout: float = 12.0, seed: int = 0):
@@ -166,7 +165,7 @@ class LiveEvaluator:
             self.current = None
             return None
         choix = self.symbols[int(self.rng.integers(len(self.symbols)))]
-        # on evite de redemander deux fois de suite la meme touche
+        # jamais deux fois de suite la meme touche
         while self.current is not None and choix == self.current \
                 and len(self.symbols) > 1:
             choix = self.symbols[int(self.rng.integers(len(self.symbols)))]
@@ -366,15 +365,13 @@ def _render(frame, state, pstate, evaluator, engine, mouse):
     return canvas
 
 
-# ---------------------------------------------------------------- simulation
 def simulate(trials: int = 50, model: str = MODEL_PATH, seed: int = 0,
              fps: int = 20, dwell: float = 0.5, verbose: bool = True
              ) -> EvalResult:
     """Meme protocole, mais sur des images de synthese et un doigt simule.
 
-    Cela mesure la chaine geometrie -> touche -> maintien -> symbole SANS
-    camera ni main reelle. Le suivi MediaPipe n'est donc PAS evalue ici :
-    pour cela il faut lancer l'outil avec une vraie camera.
+    Mesure la chaine geometrie -> touche -> maintien -> symbole. Le suivi
+    MediaPipe n'est pas evalue ici : il faut une vraie camera pour ca.
     """
     from magicpaper.synth import draw_finger, make_scene
     from magicpaper.pointer import PointerState
@@ -386,7 +383,7 @@ def simulate(trials: int = 50, model: str = MODEL_PATH, seed: int = 0,
                               dwell_seconds=dwell)
     now = 0.0
     dt = 1.0 / fps
-    # 1) verrouillage, sans main
+    # verrouillage d'abord, sans main dans le champ
     for _ in range(40):
         state = engine.process(scene.frame, now)
         now += dt

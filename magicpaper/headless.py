@@ -46,9 +46,9 @@ def run_video(video_path: str,
               sound: bool = False) -> Tuple[RunReport, MagicPaperEngine]:
     """Rejoue une video et renvoie ce que l'application aurait fait.
 
-    `pointer_points` : position du bout du doigt dans l'image, par numero
-    d'image (None = pas de doigt visible). C'est ce que fournirait MediaPipe
-    sur une vraie video ; sur une video de synthese on l'injecte directement.
+    `pointer_points` donne le bout du doigt image par image, None quand il n'y
+    en a pas. C'est ce que MediaPipe fournirait sur une vraie video ; sur une
+    video de synthese, qu'il ne sait pas lire, on l'injecte a la main.
     """
     if engine is None:
         engine = MagicPaperEngine(classifier=Classifier(model_path),

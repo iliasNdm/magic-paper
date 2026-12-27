@@ -408,7 +408,7 @@ MediaPipe ne detecte **pas** la main dessinee de synthese (mesure :
 `found = False`). Les tests injectent donc la position du doigt
 (`ScriptedPointer`), exactement comme MediaPipe la fournirait sur une vraie
 video. **Le suivi de main lui-meme ne peut etre evalue qu'avec une camera**
-— c'est le role de `tools/live_eval.py` et de `TEST_ME.md`.
+— c'est le role de `tools/live_eval.py`.
 
 ### Le test de reference
 
@@ -508,8 +508,7 @@ maintien obligatoire**, et le temps de reaction de la boucle.
 
 **Ce que cela mesure :** la chaine geometrie → touche → maintien → symbole.
 **Ce que cela ne mesure pas :** le suivi de main. Le doigt est simule.
-La meme commande **sans** `--simulate` fait la mesure avec la vraie camera ;
-c'est l'etape 5 de `TEST_ME.md`.
+La meme commande **sans** `--simulate` fait la mesure avec la vraie camera.
 
 ### 4.4 Geometrie
 
@@ -632,7 +631,8 @@ l'**angle** de la camera.
    perspective, ombres, eclairage, bruit et flou, mais il n'imite pas tout :
    reflets speculaires sur le papier, flou de bouge, balance des blancs,
    compression de la webcam, feutre qui bave. **L'exactitude reelle sera
-   inferieure a 99,17 %.** Seul `TEST_ME.md` donnera le vrai chiffre.
+   inferieure a 99,17 %.** Seule une mesure avec une vraie camera, via
+   `tools/live_eval.py`, donnera le vrai chiffre.
 
 3. **Le suivi de main n'est pas teste automatiquement**, faute de vraie
    main. Verifie : MediaPipe ne voit pas la main de synthese.
@@ -711,9 +711,8 @@ Les mesures sont bonnes — 99,40 % en validation, 99,17 % a travers le
 pipeline complet sur des images jamais vues, 50 appuis guides sur 50 — mais
 elles portent sur des images de synthese. Les deux inconnues reelles sont
 **le suivi de main sur une vraie main** et **l'ecriture au feutre sur du
-vrai papier**. Les deux outils pour les lever sont fournis
-(`tools/live_eval.py` et `retrain.bat`), et la marche a suivre est dans
-`TEST_ME.md`.
+vrai papier**. Les deux outils pour les lever sont fournis :
+`tools/live_eval.py` et `retrain.bat`.
 
 Enfin, la limite la plus honnete est aussi la plus simple a enoncer : **ce
 programme ne detecte pas un contact, il detecte une immobilite.** Tout le

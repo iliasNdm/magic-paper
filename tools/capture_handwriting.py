@@ -1,15 +1,15 @@
-"""Capture de VOTRE ecriture, puis reentrainement en une commande.
+"""Capture de votre propre ecriture, puis reentrainement en une commande.
 
-Principe : vous dessinez une feuille avec la disposition connue (4 x 4) :
+Dessinez une feuille avec cette disposition, connue de l'outil :
 
         7  8  9  div
         4  5  6  x
         1  2  3  -
         C  0  =  +
 
-L'outil detecte les 16 cases, decoupe les 16 symboles et les enregistre avec
-leur etiquette. Un seul appui sur ESPACE = 16 exemples etiquetes.
-Recommencez avec plusieurs feuilles, plusieurs angles et plusieurs eclairages.
+Comme la disposition est connue, les 16 symboles decoupes sont etiquetes tout
+seuls : un appui sur ESPACE donne 16 exemples. Recommencez avec plusieurs
+feuilles, angles et eclairages.
 
     python tools/capture_handwriting.py                 (capture)
     python tools/capture_handwriting.py --train         (capture puis entraine)
@@ -59,10 +59,9 @@ def counts(out_dir: str) -> Dict[str, int]:
 
 def save_batch(warped: np.ndarray, boxes, labels: List[str],
                out_dir: str) -> List[str]:
-    """Enregistre les 16 imagettes etiquetees. Renvoie les fichiers ecrits."""
+    """Renvoie la liste des fichiers ecrits."""
     written: List[str] = []
-    # horodatage a la milliseconde : deux captures dans la meme seconde ne
-    # doivent pas ecraser leurs fichiers
+    # a la milliseconde : deux captures dans la meme seconde s'ecrasaient
     stamp = (time.strftime("%Y%m%d_%H%M%S")
              + f"_{int(time.time() * 1000) % 1000:03d}")
     for i, (box, label) in enumerate(zip(boxes, labels)):

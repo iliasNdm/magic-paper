@@ -1,8 +1,8 @@
 """Tests du suivi de main (MediaPipe).
 
-Attention : on ne peut pas tester la detection d'une VRAIE main sans camera.
-On verifie donc l'integration (chargement, contrat de sortie, robustesse),
-pas la qualite de la detection. Celle-ci se mesure avec tools/live_eval.py.
+On ne peut pas tester la detection d'une vraie main sans camera : ces tests
+verifient le chargement et le contrat de sortie, pas la qualite du suivi.
+Celle-ci se mesure avec tools/live_eval.py et une vraie camera.
 """
 import os
 

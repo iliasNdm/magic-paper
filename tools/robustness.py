@@ -1,9 +1,8 @@
 """Mesure la degradation du pipeline quand les conditions se degradent.
 
-On fait varier flou, bruit et perspective sur des scenes de synthese, et on
-mesure l'exactitude de reconnaissance a travers tout le pipeline.
-Objectif : savoir a partir de quand le systeme lache, plutot que de se
-contenter d'un seul chiffre obtenu dans de bonnes conditions.
+Flou, bruit et perspective varient sur des scenes de synthese. Le but est de
+trouver a partir de quand le systeme lache : un seul chiffre obtenu dans de
+bonnes conditions ne dit rien d'utile.
 
     python tools/robustness.py --scenes 25
 """

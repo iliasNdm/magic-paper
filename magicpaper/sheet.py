@@ -1,9 +1,7 @@
 """Detection de la feuille et redressement par homographie.
 
-Theorie : une feuille plane vue par une camera subit une homographie (8 ddl).
-Quatre correspondances de points suffisent a la determiner. On cherche donc le
-plus grand quadrilatere clair de l'image, on ordonne ses coins, et on calcule
-la matrice 3x3 qui l'envoie sur un rectangle (la feuille "a plat").
+Une feuille plane vue par une camera subit une homographie (8 degres de
+liberte) : 4 points suffisent a la determiner.
 """
 from __future__ import annotations
 
@@ -18,12 +16,12 @@ from .config import WARP_H, WARP_W
 def order_corners(pts: np.ndarray) -> np.ndarray:
     """Ordonne 4 points en (haut-gauche, haut-droit, bas-droit, bas-gauche).
 
-    Astuce classique : la somme x+y est minimale en haut-gauche et maximale en
-    bas-droit ; la difference x-y separe les deux autres.
+    x+y est minimal en haut-gauche et maximal en bas-droit ; y-x departage les
+    deux autres coins.
     """
     pts = np.asarray(pts, dtype=np.float32).reshape(4, 2)
     s = pts.sum(axis=1)
-    d = np.diff(pts, axis=1).ravel()      # x - y ... en fait y - x
+    d = np.diff(pts, axis=1).ravel()      # y - x
     tl = pts[np.argmin(s)]
     br = pts[np.argmax(s)]
     tr = pts[np.argmin(d)]
@@ -37,7 +35,6 @@ def _quad_from_contour(contour: np.ndarray) -> Optional[np.ndarray]:
         approx = cv2.approxPolyDP(contour, eps * peri, True)
         if len(approx) == 4 and cv2.isContourConvex(approx):
             return approx.reshape(4, 2).astype(np.float32)
-    # sinon : rectangle oriente minimal
     box = cv2.boxPoints(cv2.minAreaRect(contour))
     return box.astype(np.float32)
 
@@ -47,9 +44,8 @@ def detect_sheet(frame: np.ndarray,
                  max_area_ratio: float = 0.96) -> Optional[np.ndarray]:
     """Renvoie les 4 coins de la feuille, ou None.
 
-    Deux strategies successives :
-      1. seuillage d'Otsu sur le canal de luminance (la feuille est claire) ;
-      2. contours de Canny + fermeture morphologique.
+    Deux strategies : seuillage d'Otsu, puis contours de Canny. La seconde
+    rattrape les cas ou la feuille ne tranche pas assez sur le fond.
     """
     if frame is None or frame.size == 0:
         return None
@@ -60,7 +56,7 @@ def detect_sheet(frame: np.ndarray,
 
     candidates = []
 
-    # --- strategie 1 : la feuille est la grande zone claire
+    # la feuille est la grande zone claire de l'image
     _, bright = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     bright = cv2.morphologyEx(bright, cv2.MORPH_CLOSE,
                               np.ones((9, 9), np.uint8))
@@ -68,7 +64,6 @@ def detect_sheet(frame: np.ndarray,
                               np.ones((9, 9), np.uint8))
     candidates.append(bright)
 
-    # --- strategie 2 : les bords
     edges = cv2.Canny(blur, 40, 140)
     edges = cv2.dilate(edges, np.ones((5, 5), np.uint8), iterations=1)
     edges = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
@@ -76,9 +71,8 @@ def detect_sheet(frame: np.ndarray,
 
     best: Optional[np.ndarray] = None
     best_area = min_area_ratio * frame_area
-    area_cap = max_area_ratio * frame_area   # une "feuille" qui remplit toute
-                                             # l'image n'en est pas une : on
-                                             # doit voir ses 4 coins.
+    # une feuille qui remplit toute l'image n'en est pas une : il faut voir ses coins
+    area_cap = max_area_ratio * frame_area
     for mask in candidates:
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL,
                                        cv2.CHAIN_APPROX_SIMPLE)
@@ -92,7 +86,7 @@ def detect_sheet(frame: np.ndarray,
             quad_area = cv2.contourArea(quad.astype(np.float32))
             if quad_area < best_area or quad_area > area_cap:
                 continue
-            # le quadrilatere doit bien remplir son contour (pas une forme folle)
+            # le quadrilatere doit coller au contour, sinon c'est une forme folle
             if quad_area > 0 and area / quad_area < 0.6:
                 continue
             best = order_corners(quad)
@@ -113,20 +107,20 @@ def homography_from_corners(corners: np.ndarray,
 
 def warp_sheet(frame: np.ndarray, H: np.ndarray,
                size: Tuple[int, int] = (WARP_W, WARP_H)) -> np.ndarray:
-    """Applique l'homographie : image camera -> feuille a plat."""
+    """Image camera -> feuille a plat."""
     return cv2.warpPerspective(frame, H, size, flags=cv2.INTER_LINEAR,
                                borderMode=cv2.BORDER_REPLICATE)
 
 
 def transform_points(H: np.ndarray, pts: np.ndarray) -> np.ndarray:
-    """Transporte des points (N,2) par l'homographie H (coordonnees homogenes)."""
+    """Transporte des points (N,2) par l'homographie H."""
     pts = np.asarray(pts, dtype=np.float32).reshape(-1, 1, 2)
     out = cv2.perspectiveTransform(pts, H.astype(np.float32))
     return out.reshape(-1, 2)
 
 
 class ManualCorners:
-    """Repli : l'utilisateur clique les 4 coins (haut-gauche puis sens horaire)."""
+    """Repli : l'utilisateur clique les 4 coins, haut-gauche puis sens horaire."""
 
     def __init__(self) -> None:
         self.points: list = []

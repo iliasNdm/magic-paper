@@ -1,9 +1,8 @@
-"""Petits sons de retour (clic d'appui, note de piano).
+"""Petits sons de retour : clic d'appui, note de piano.
 
-On synthetise les ondes avec numpy, on les ecrit en WAV, et on les joue avec
-`winsound` (present dans la bibliotheque standard de Python sous Windows :
-aucune dependance supplementaire). Sur un autre systeme, le son est
-simplement desactive -- l'application continue de fonctionner.
+Ondes synthetisees avec numpy, ecrites en WAV, jouees par winsound, qui est
+dans la bibliotheque standard : pas de dependance en plus. Ailleurs que sous
+Windows le son se desactive au lieu de faire planter l'application.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ SAMPLE_RATE = 22050
 def synth_tone(freq: float, duration: float = 0.12, volume: float = 0.45,
                harmonics: bool = True, sample_rate: int = SAMPLE_RATE
                ) -> np.ndarray:
-    """Onde entretenue avec une enveloppe douce (evite les 'clacs')."""
+    """L'enveloppe douce evite le clac au debut et a la fin du son."""
     n = max(1, int(duration * sample_rate))
     t = np.arange(n, dtype=np.float64) / sample_rate
     wave_ = np.sin(2 * np.pi * freq * t)
@@ -39,7 +38,6 @@ def synth_tone(freq: float, duration: float = 0.12, volume: float = 0.45,
         wave_ += 0.33 * np.sin(2 * np.pi * 2 * freq * t)
         wave_ += 0.16 * np.sin(2 * np.pi * 3 * freq * t)
         wave_ /= 1.49
-    # enveloppe ADSR simplifiee : attaque 8 ms, extinction exponentielle
     attack = max(1, int(0.008 * sample_rate))
     env = np.ones(n)
     env[:attack] = np.linspace(0, 1, attack)
@@ -72,7 +70,7 @@ def note_frequency(name: str, a4: float = 440.0) -> float:
 
 
 class SoundPlayer:
-    """Joue des sons courts sans bloquer la boucle video."""
+    """Ne bloque jamais la boucle video : lecture asynchrone."""
 
     def __init__(self, enabled: bool = True, assets_dir: str = ASSETS_DIR):
         self.enabled = bool(enabled) and HAVE_WINSOUND
@@ -81,10 +79,9 @@ class SoundPlayer:
         self._lock = threading.Lock()
         os.makedirs(assets_dir, exist_ok=True)
 
-    # ------------------------------------------------------------ fichiers
     def tone_file(self, name: str, freq: float, duration: float = 0.12,
                   volume: float = 0.45) -> str:
-        """Cree (une seule fois) le WAV correspondant et renvoie son chemin."""
+        """Le WAV n'est fabrique qu'une fois, puis garde en cache."""
         if name in self._cache and os.path.exists(self._cache[name]):
             return self._cache[name]
         path = os.path.join(self.assets_dir, f"{name}.wav")
@@ -94,13 +91,11 @@ class SoundPlayer:
         return path
 
     def click_file(self) -> str:
-        """Le petit 'bip' de validation d'un appui."""
         return self.tone_file("click", 880.0, 0.11, 0.5)
 
     def error_file(self) -> str:
         return self.tone_file("error", 220.0, 0.22, 0.45)
 
-    # -------------------------------------------------------------- lecture
     def play_file(self, path: str) -> bool:
         if not self.enabled or not os.path.exists(path):
             return False
@@ -123,7 +118,7 @@ class SoundPlayer:
         return self.play_file(path)
 
     def prebuild(self, notes: Optional[list] = None) -> None:
-        """Fabrique tous les WAV a l'avance (evite une latence au 1er appui)."""
+        """A appeler au demarrage, sinon le premier appui est en retard."""
         self.click_file()
         self.error_file()
         for n in (notes or list(NOTE_SEMITONES)):

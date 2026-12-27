@@ -1,11 +1,10 @@
 """Detection de l'appui par maintien (dwell).
 
-Regle demandee : le doigt doit rester immobile sur une touche pendant
-DWELL_SECONDS. Apres un appui, il faut QUITTER la touche avant de pouvoir
-appuyer a nouveau (sinon un doigt pose declencherait en boucle).
+Il faut quitter la touche avant de pouvoir re-appuyer, sinon un doigt pose
+declencherait en boucle.
 
-Ce n'est pas une vraie detection de contact : la camera ne voit pas si le
-doigt touche le papier. C'est une limite assumee, documentee dans RAPPORT.md.
+Ce n'est pas une detection de contact : la camera ne voit pas si le doigt
+touche le papier. Limite assumee, documentee dans RAPPORT.md.
 """
 from __future__ import annotations
 
@@ -24,8 +23,6 @@ class PressEvent:
 
 
 class DwellPress:
-    """Machine a etats du maintien."""
-
     def __init__(self, dwell_seconds: float = DWELL_SECONDS,
                  move_tolerance: float = DWELL_MOVE_TOLERANCE,
                  release_frames: int = RELEASE_FRAMES):
@@ -45,8 +42,7 @@ class DwellPress:
 
     def update(self, key_index: int, point: Optional[Tuple[float, float]],
                now: float, symbol: str = "") -> Optional[PressEvent]:
-        """Une image. `key_index` = -1 si le doigt n'est sur aucune touche."""
-        # --- hors de toute touche : on re-arme apres quelques images
+        """`key_index` vaut -1 si le doigt n'est sur aucune touche."""
         if key_index < 0 or point is None:
             self.away_frames += 1
             if self.away_frames >= self.release_frames:
@@ -57,7 +53,6 @@ class DwellPress:
                 self.progress = 0.0
             return None
 
-        # --- on a change de touche
         if key_index != self.active_index:
             self.active_index = key_index
             self.start_time = now
@@ -70,7 +65,6 @@ class DwellPress:
 
         self.away_frames = 0
 
-        # --- le doigt bouge trop : on remet le chrono a zero
         if self.anchor is not None:
             dx = point[0] - self.anchor[0]
             dy = point[1] - self.anchor[1]

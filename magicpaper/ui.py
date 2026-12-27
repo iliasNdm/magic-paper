@@ -25,13 +25,12 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 def draw_text(img: np.ndarray, text: str, org: Tuple[int, int],
               scale: float = 0.6, color=WHITE, thickness: int = 1,
               shadow: bool = True) -> None:
-    """Texte avec un contour noir, pour rester lisible sur n'importe quel fond.
+    """Texte avec contour noir, lisible sur n'importe quel fond.
 
-    Attention : dans OpenCV, l'avance entre deux caracteres des polices
-    Hershey depend de l'epaisseur du trait. Dessiner le contour plus epais
-    que le texte produit donc une chaine PLUS LONGUE, dont la fin depasse et
-    apparait comme un texte fantome. On garde la MEME epaisseur et on decale
-    le contour dans les quatre directions.
+    Piege OpenCV : l'avance entre caracteres des polices Hershey depend de
+    l'epaisseur du trait. Un contour plus epais donne une chaine plus longue
+    dont la fin depasse, et on voit un texte fantome. D'ou le contour a la meme
+    epaisseur, decale dans les quatre directions.
     """
     if shadow:
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -42,7 +41,7 @@ def draw_text(img: np.ndarray, text: str, org: Tuple[int, int],
 
 def draw_panel(img: np.ndarray, x: int, y: int, w: int, h: int,
                alpha: float = 0.55, color=(25, 25, 30)) -> None:
-    """Rectangle semi-transparent (pour que le texte reste lisible)."""
+    """Rectangle semi-transparent, pour que le texte reste lisible dessus."""
     x0, y0 = max(0, x), max(0, y)
     x1, y1 = min(img.shape[1], x + w), min(img.shape[0], y + h)
     if x1 <= x0 or y1 <= y0:
@@ -55,7 +54,7 @@ def draw_panel(img: np.ndarray, x: int, y: int, w: int, h: int,
 def draw_keys(img: np.ndarray, keys: Sequence[Key], locked: bool,
               active_index: int = -1, selected_index: int = -1,
               scale: float = 1.0, offset: Tuple[int, int] = (0, 0)) -> None:
-    """Trace les touches reconnues sur la feuille redressee."""
+    """A dessiner sur la feuille redressee, pas sur l'image camera."""
     ox, oy = offset
     for i, key in enumerate(keys):
         b = key.box
@@ -160,7 +159,7 @@ def draw_corners(img: np.ndarray, corners: Optional[np.ndarray],
 
 
 def draw_hand(img: np.ndarray, landmarks: Optional[np.ndarray]) -> None:
-    """Squelette de la main (pour verifier le suivi a l'oeil)."""
+    """Squelette de la main, pour verifier le suivi a l'oeil."""
     if landmarks is None:
         return
     links = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8),

@@ -1,4 +1,4 @@
-"""Regenere TOUTES les mesures et tous les graphiques du rapport.
+"""Regenere toutes les mesures et tous les graphiques du rapport.
 
 Une seule commande pour reproduire chaque chiffre de RAPPORT.md (sauf ceux
 qui demandent une vraie camera, voir TEST_ME.md).
@@ -34,7 +34,7 @@ def run(label: str, args: list) -> None:
 
 
 def mesures_geometrie_et_vitesse() -> dict:
-    """Precision des coins et temps par etape (section 4.4 et 4.5)."""
+    """Precision des coins et temps par etape."""
     import cv2
 
     from magicpaper.boxes import find_boxes, sort_boxes_grid

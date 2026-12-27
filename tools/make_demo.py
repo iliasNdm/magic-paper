@@ -24,7 +24,6 @@ def main() -> int:
     os.makedirs(VIDEO_DIR, exist_ok=True)
     os.makedirs(IMAGE_DIR, exist_ok=True)
 
-    # quelques photos de feuilles, conditions variees
     for i in range(6):
         sc = make_scene(seed=100 + i)
         p = os.path.join(IMAGE_DIR, f"feuille_{i:02d}.png")

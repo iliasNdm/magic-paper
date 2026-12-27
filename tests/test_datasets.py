@@ -13,8 +13,7 @@ def test_canonical_normalise_en_28x28():
     out = canonical(img)
     assert out.shape == (28, 28) and out.dtype == np.uint8
     assert out.max() == 255 and out.min() == 0
-    # l'image est quasi binaire : le redimensionnement laisse quelques
-    # pixels intermediaires sur le contour du trait (anticrenelage)
+    # pas tout a fait binaire : le redimensionnement anticrenele les contours
     intermediaires = ((out > 20) & (out < 235)).mean()
     assert intermediaires < 0.30
 

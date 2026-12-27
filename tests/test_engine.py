@@ -1,4 +1,4 @@
-"""Tests du moteur complet, et LE test de bout en bout : 12 + 7 = 19."""
+"""Tests du moteur complet, dont le test de bout en bout 12 + 7 = 19."""
 import numpy as np
 import pytest
 
@@ -18,14 +18,11 @@ def moteur(dwell=0.5):
                             dwell_seconds=dwell)
 
 
-# ----------------------------------------------------------- bout en bout
 @needs_model
 def test_bout_en_bout_12_plus_7_egale_19(demo_video):
     """Le test de reference : une video, un doigt, le resultat 19.
 
-    Parcours complet : lecture video -> detection de la feuille ->
-    homographie -> detection des cases -> CNN -> verrouillage -> suivi du
-    point -> appui par maintien -> calcul sans eval().
+    Traverse toute la chaine, de la lecture video au calcul sans eval().
     """
     rapport, moteur_ = run_video(demo_video["path"], demo_video["frame"],
                                  dwell_seconds=0.5)
@@ -95,7 +92,6 @@ def test_bout_en_bout_touche_C_efface(tmp_out):
     assert rapport.expression == "4"
 
 
-# --------------------------------------------------------- moteur unitaire
 def test_image_vide():
     e = moteur()
     etat = e.process(np.zeros((0, 0, 3), np.uint8), 0.0)
